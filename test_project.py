@@ -19,6 +19,7 @@ from project import (
     parse_project_text,
     read_tree,
     render_tree,
+    tidy_tree,
 )
 
 CHECKOUT = Path(os.environ.get("MUSICBLOCKS", Path(__file__).parents[1] / "musicblocks"))
@@ -113,7 +114,7 @@ def test_build_rejects_unknown_block() -> None:
         build_project([[{"block": "start", "clamps": [[{"block": "notablock"}]]}]], SPECS)
 
 
-def test_build_adds_hidden_after_note() -> None:
+def test_build_lays_out_notes_like_music_blocks() -> None:
     stacks = [[{
         "block": "start",
         "clamps": [[{
@@ -124,5 +125,63 @@ def test_build_adds_hidden_after_note() -> None:
     }]]
     blocks = build_project(stacks, SPECS)
     names = [entry[1] if isinstance(entry[1], str) else entry[1][0] for entry in blocks]
-    assert "hidden" in names
+    note = blocks[names.index("newnote")]
+    spacer = blocks[note[4][2]]
+    assert spacer[1] == "vspace" and spacer[4][0] == note[0]
+    assert names[spacer[4][1]] == "pitch" and blocks[spacer[4][1]][4][0] == spacer[0]
+    assert names[note[4][-1]] == "hidden"
+    assert read_tree(blocks, SPECS) == stacks
     assert check_tree(read_tree(blocks, SPECS), SPECS) == []
+
+
+def test_build_adds_no_spacer_under_a_one_row_value() -> None:
+    note = {
+        "block": "newnote",
+        "args": [{"block": "namedbox", "value": "beat"}],
+        "clamps": [[{"block": "pitch", "args": [{"block": "solfege", "value": "do"}, 4]}]],
+    }
+    blocks = build_project([[{"block": "start", "clamps": [[note]]}]], SPECS)
+    names = [entry[1] if isinstance(entry[1], str) else entry[1][0] for entry in blocks]
+    assert "vspace" not in names
+    assert names[blocks[names.index("newnote")][4][2]] == "pitch"
+
+
+@pytest.mark.parametrize(("value", "expected"), [(0.25, [1, 4]), (0.375, [3, 8]), (1, [1, 1])])
+def test_tidy_writes_note_values_as_fractions(value: float, expected: list[int]) -> None:
+    note = {"block": "newnote", "args": [value], "clamps": [[{"block": "rest2"}]]}
+    blocks = build_project([tidy_tree([{"block": "start", "clamps": [[note]]}])], SPECS)
+    built = read_tree(blocks, SPECS)[0][0]["clamps"][0][0]
+    assert built["args"] == [{"block": "divide", "args": expected}]
+
+
+@pytest.mark.parametrize("beat", [4, 0.25, {"block": "divide", "args": [1, 4]}])
+def test_tidy_reads_a_beat_value_of_4_as_a_quarter_note(beat) -> None:
+    [tempo] = tidy_tree([{"block": "setmasterbpm2", "args": [60, beat]}])
+    assert tempo["args"] == [60, {"block": "divide", "args": [1, 4]}]
+
+
+def test_tidy_fixes_what_models_get_wrong() -> None:
+    # An interactive counter, as a model wrote it.
+    model = [
+        [{"block": "start", "clamps": [[
+            {"block": "storein", "args": ["counter", 0]},
+            {"block": "settimbre", "args": ["piano"], "clamps": [[
+                {"block": "listen", "args": ["click", "play note"]},
+            ]]},
+        ]]}],
+        [{"block": "action", "args": ["play note"], "clamps": [[
+            {"block": "incrementOne", "args": [{"block": "namedbox", "args": ["counter"]}]},
+            {"block": "do", "args": ["sing"]},
+        ]]}],
+        [{"block": "action", "args": ["sing"], "clamps": [[{"block": "playdrum", "args": ["kick drum"]}]]}],
+    ]
+    stacks = read_tree(build_project([tidy_tree(stack) for stack in model], SPECS), SPECS)
+    start, play, _sing = stacks
+    store, timbre = start[0]["clamps"][0]
+    assert store == {"block": "storein2", "value": "counter", "args": [0]}
+    assert timbre["args"] == [{"block": "voicename", "value": "piano"}]
+    assert timbre["clamps"][0][0]["args"][0] == {"block": "myclick"}
+    add, call = play[0]["clamps"][0]
+    assert add["args"] == [{"block": "namedbox", "value": "counter"}]
+    assert call == {"block": "nameddo", "value": "sing"}
+    assert check_tree(stacks, SPECS) == []

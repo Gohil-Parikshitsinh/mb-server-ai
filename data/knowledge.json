@@ -3287,147 +3287,147 @@
   "kind": "guide",
   "title": "TABLE OF CONTENTS",
   "text": "## <a name=\"TOC\">TABLE OF CONTENTS</a>\n\n1. Getting Started\n2. Making Sounds\n   1. Note Value Blocks\n   2. Pitch Blocks\n   3. Multiple pitches\n   4. Rests\n   5. Drums\n3. Programming with Music\n   1. Actions\n   2. Pitch Transformations\n      1. Step Pitch Block\n      2. Sharps and Flats\n      3. Adjusting Transposition\n      4. Summary of Pitch Movements\n      5. Set Key\n      6. Fixed and Movable Pitch Systems\n      7. Intervals\n          1. Absolute Intervals\n          2. Ratio Intervals\n      8. Chords\n      9. Inversion\n      10. Converters\n          1. Y to Pitch\n          2. Pitch converter\n          3. Number to Octave\n          4. Number to Pitch\n   3. Note Value Transformations\n      1. Dotted Notes\n      2. Speeding Up and Slowing Down Notes via Mathematical Operations\n      3. Repeating Notes\n      4. Swinging Notes and Tied Notes\n      5. Beat\n      6. Staccato and Slur Blocks\n      7. Backwards\n   4. Other Transformations\n      1. Set Volume and Crescendo Blocks\n      2. Setting Instrument\n      3. Setting Key and Mode\n      4. Vibrato, Tremelo, et al.\n   5. Voices\n   6. Graphics\n   7. Interactions\n   8. Ensemble\n   9. Program Blocks\n4. Widgets\n    1. Monitoring Status\n    2. Generating groups of Notes\n       1. The Phrase Maker\n       2. The Rhythm Block \n       3. Creating Tuplets\n       4. What is a Tuplet?\n       5. Using Individual Notes\n       6. Using a Scale of Pitches\n       7. LEGO Bricks Widget\n    3. Generating Rhythms (or How to Make a Drum Machine)\n    4. Musical Modes\n    5. Changing Meter\n    6. The Pitch-Drum Matrix\n    7. Exploring Musical Proportions\n    8. Generating Arbitrary Pitches\n    9. Changing Tempo\n    10. Creating Custom Timbres\n    11. The Music Keyboard\n    12. Changing Temperament\n    13. The Oscilloscope\n    14. The Sampler\n    15. Arpeggio\n5. Beyond Music Blocks\n    1. LilyPond (or How to Generate Sheet Music)\n       1. Recording Notation from a Program\n    2. Other Exports\n    3. The JavaScript Editor\n6. Appendix\n    1. Beginner Palette Tables\n    2. Advanced Palette Tables\n\nMany of the examples given in the guide have links to code you can\nrun. Look for `RUN LIVE` links.",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#TOC"
  },
  {
   "id": "guide:Docs/guide/README.md#3.0",
   "kind": "guide",
   "title": "1. Getting Started",
   "text": "## <a name=\"#GETTING-STARTED\">1. Getting Started</a>\n\nBack to Table of Contents | Next Section (2. Making Sounds)\n\nMusic Blocks is designed to run in a browser. Most of the development\nhas been done in Chrome, but it should also work in Firefox, Opera,\nand some versions of Safari. You can run it from\nmusicblocks.sugarlabs.org, from\ngithub io, or by\ndownloading a copy of the code and running a local copy directly from\nthe file system of your computer. (Note that when running locally, you\nmay have to use a local server to expose all of the features.)\n\nThis guide details the music-specific features of Music Blocks.  You\nmay also be interested in the Turtle Blocks\nGuide,\nwhich reviews many programming features common to both projects.\n\nFor more details on how to use Music Blocks, see Using Music\nBlocks.\nFor more details on how to use Turtle Blocks, see Using Turtle Blocks\nJS.",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#GETTING-STARTED"
  },
  {
   "id": "guide:Docs/guide/README.md#4.0",
   "kind": "guide",
   "title": "2. Making Sounds",
   "text": "## <a name=\"NOTES\">2. Making Sounds</a>\n\nPrevious Section (1. Getting Started) | Back to\nTable of Contents | Next Section (3. Programming with\nMusic)\n\nMusic Blocks incorporates many common elements of music, such as\npitch, rhythm,\nvolume, and, to some degree,\ntimbre and\ntexture.",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#NOTES"
  },
  {
   "id": "guide:Docs/guide/README.md#5.0",
   "kind": "guide",
   "title": "2.1 Note Value Blocks",
   "text": "### <a name=\"NOTE-VALUE\">2.1 Note Value Blocks</a>\n\nAt the heart of Music Blocks is the *Note value* block. The *Note\nvalue* block is a container for a *Pitch* block that\nspecifies the duration (note value) of the pitch.\n\n and two consecutive Note valueblocks (bottom)\")\n\nAt the top of the example above, a single (detached) *Note value*\nblock is shown. The `1/8` is value of the note, which is, in this\ncase, an eighth note.\n\nAt the bottom, two notes that are played consecutively are shown. They\nare both `1/8` notes, making the duration of the entire sequence\n`1/4`.\nRUN LIVE\n\nIn this example, different note values are shown. From top to bottom,\nthey are: `1/4` for an quarter note, `1/16` for a sixteenth note, and\n`1/2` for a half note.\nRUN LIVE\n\nNote that any mathematical operations can be used as input to the\n*Note value*.\n\nAs a convenience, a pie menu is used for selecting common note values.\n\nPlease refer to the above picture for a visual representation of note\nvalues.",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#NOTE-VALUE"
  },
  {
   "id": "guide:Docs/guide/README.md#6.0",
   "kind": "guide",
   "title": "2.2 Pitch Blocks",
   "text": "### <a name=\"PITCH\">2.2 Pitch Blocks</a>\n\nAs we have seen, *Pitch* blocks are used inside the\n*Note value* blocks. The *Pitch* block specifies the\npitch name and pitch octave of a note that in combination determines\nthe frequency (and therefore pitch) at which the note is played.\n\nRUN LIVE\n\nThere are many systems you can use to specify a *pitch* block's name\nand octave. Some examples are shown above.\n\nThe top *Pitch* block is specified using a *Solfege* block (`Sol` in\n`Octave 4`), which contains the notes `Do Re Me Fa Sol La Ti `.\n\nThe pitch of the next block is specified using a *Pitch-name* block\n(`G` in `Octave 4`), which contains the notes `C D E F G A B`.\n\nThe next block is specified using a *Scale-degree* block (the `5th note`\nin the scale, 'G', also in 'Octave 4'), `C == 1, D == 2, ...`. The\n*Scale-Degree* block has numbers like the *Number* block, but also has \nan accidental so that the user may play pitches outside a given key.\n\nThe next blocks is specified using a *Nth Modal Pitch* block. This\nblock takes a number argument and turns it into the \"nth pitch of \na given scale\" with an index of 0 (i.e. C for C major is 0). Therefore\nin order to get `G`, we input the number 4. The octave argument will\nforce the octave up or down; otherwise the user may just keep going up\nor down in either direction to go through scalar pitches of any mode.\n\nThe next block is specified using a *Pitch-number* block (the `7th\nsemitone` above `C` in `Octave 4` is `G`). The offset for the pitch\nnumber can be modified using the *Set-pitch-number-offset* block.\n\nThe pitch of the next block is specified using the *Hertz* block in\nconjunction with a *Number* block (`392` Hertz is `G` in `Octave 4`),\nwhich corresponds to the frequency of the sound made.\n\nThe octave is specified using a number block and is restricted to\nwhole numbers. In the case where the pitch name is specified by\nfrequency, the octave is ignored.The octave argument can also be\nspecified using a *Text* block with values *current*, *previous*,\n*next* which does as 0, -1, 1 respectively.\n\nThe octave of the next block is specified using a *current* text block\n(`Sol` in `Octave 4`).\n\nThe octave of the next block is specified using a *previous* text\nblock (`G` in `Octave 3`).\n\nThe octave of the last block is specified using a *next* text block\n(`G` in `Octave 5`).\n\nNote that the pitch name can also be specified using a *Text* block. \n\nAs a convenience, a pie menu is used for selecting pitch, accidental,\nand octave.\n\nPlease refer to the above charts for a visual representation of where\nnotes are located on a keyboard or staff.",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#PITCH"
  },
  {
   "id": "guide:Docs/guide/README.md#7.0",
   "kind": "guide",
   "title": "2.3 Multiple Pitches",
   "text": "### <a name=\"MULTI-PITCH\">2.3 Multiple Pitches</a>\n\nMultiple, simultaneous pitches can be specified by adding multiple\n*Pitch* blocks into a single *Note value* block, like the above\nexample.\nRUN LIVE",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#MULTI-PITCH"
  },
  {
   "id": "guide:Docs/guide/README.md#8.0",
   "kind": "guide",
   "title": "2.4 Rests",
   "text": "### <a name=\"RESTS\">2.4 Rests</a>\n\nA rest of the specified note value duration can be constructed using a\n*Silence* block in place of a *Pitch* block.\nRUN LIVE",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#RESTS"
  },
  {
   "id": "guide:Docs/guide/README.md#9.0",
   "kind": "guide",
   "title": "2.5 Drums",
   "text": "### <a name=\"DRUMS\">2.5 Drums</a>\n\nAnywhere a *Pitch* block can be used&mdash;e.g., inside of the matrix\nor a *Note value* block&mdash;a *Drum Sample* block can also be used\ninstead. Currently there about two dozen different samples from which\nto choose. The default drum is a kick drum.\nRUN LIVE\n\nJust as in the multi-pitch example above, you\ncan use multiple *Drum* blocks within a single *Note value* blocks,\nand combine them with *Pitch* blocks as well.\nRUN LIVE",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#DRUMS"
  },
  {
   "id": "guide:Docs/guide/README.md#10.0",
   "kind": "guide",
   "title": "3. Programming with Music",
   "text": "## <a name=\"PROGRAMMING-WITH-MUSIC\">3. Programming with Music</a>\n\nPrevious Section (2. Making Sounds) | Back to Table of\nContents | Next Section (4. Widgets)\n\nThis section of the guide discusses how to use chunks of notes to\nprogram music. Note that you can program with chunks you create by\nhand or use *The Phrase Maker*\nwidget to help you get started.",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#PROGRAMMING-WITH-MUSIC"
  },
  {
   "id": "guide:Docs/guide/README.md#11.0",
   "kind": "guide",
   "title": "3.1 Actions",
   "text": "### <a name=\"ACTIONS\">3.1 Actions</a>\n\nRUN LIVE\n\nEvery time you create a new *Action* stack, Music Blocks creates a new\nblock specific to, and linked with, that stack. (The new block is\nfound at the top of the *Block* palette, found on the left edge of the\nscreen.) Clicking on and running this block is the same as clicking on\nyour stack. By default, the new blocks are named `chunk`, `chunk1`,\n`chunk2`... but you can rename them by editing the labels on the\n*Action* blocks.\n\nAn *Action* block contains a sequence of actions that will only be\nexecuted when the block is referred to by something else, such as a\nstart block. This is useful in orchestrating more complex programs of\nmusic.\n\nA *Start* Block is an *Action* that will automatically be executed once\nthe start button is pressed.  This is where most of your programs will\nbegin at.  There are many ways to *Run* a program: you can click on\nthe *Run* button at the upper-left corner of the screen to run the\nmusic at a fast speed; you can click the *Run Slowly* button to run it\nslower (useful for debugging); and the *Step* button can be used to\nstep through the program one block per button press.\n\nIn the example above, the *Action* block named \"chunk\" is inside of a\n*Start* block, which means that when any of the start buttons is\npressed, the code inside the *Start* block (the *Action* block) will be\nexecuted. You can add more chunks after this one inside the *Start*\nblock to execute them sequentially.\n\nYou can repeat actions either by using\nmultiple *Action* blocks or using a *Repeat* block.\nRUN LIVE\n\nYou can also mix and match actions. Here we play the *Action* block with\nname `chunk0`, followed by `chunk1` twice, and then `chunk0` again.\nRUN LIVE\n\nA few more chunks and we can make a song. (Can you read the block\nnotation well enough to guess the outcome? Are you familiar with the\nsong we created?)\nRUN LIVE",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#ACTIONS"
  },
  {
   "id": "guide:Docs/guide/README.md#12.0",
   "kind": "guide",
   "title": "3.2 Pitch Transformations",
   "text": "### <a name=\"PITCH-TRANSFORMATION\">3.2 Pitch Transformations</a>\n\nThere are many ways to transform pitch, rhythm, and other sonic qualities.",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#PITCH-TRANSFORMATION"
  },
  {
   "id": "guide:Docs/guide/README.md#13.0",
   "kind": "guide",
   "title": "3.2.1 Step Pitch Block",
   "text": "#### <a name=\"STEP-PITCH\">3.2.1 Step Pitch Block</a>\n\nThe *Step Pitch* block will move up or down notes in a scale from the\nlast played note. In the example above, *Step Pitch* blocks are used\ninside of *Repeat* blocks to repeat the code `7` times, playing up and\ndown a scale. RUN LIVE\n\nAnother way to move up and down notes in a scale is to use the *Scalar\nStep Up* and *Scalar Step Down* blocks. These blocks calculate the\nnumber of half-steps to the next note in the current mode. (You can\nread more about Musical Modes below.) Note that\nthe *Mouse Pitch Number* block returns the pitch number of the most\nrecent note played.\n\nIn this example, we are using the *Mode length* block, which returns\nthe number of scalar steps in the current mode (7 for Major and Minor\nmodes). Note that the number of scalar steps depends on the current\nEDO setting \u2014 modes in higher-EDO temperaments may have more steps.\nRUN LIVE",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#STEP-PITCH"
  },
  {
   "id": "guide:Docs/guide/README.md#14.0",
   "kind": "guide",
   "title": "3.2.2 Sharps And Flats",
   "text": "#### <a name=\"SHARPS-AND-FLATS\">3.2.2 Sharps And Flats</a>\n\nThe *Accidental* block can be wrapped around *Pitch* blocks, *Note\nvalue* blocks, or chunks of notes inside of *Action*\nblocks. A sharp will raise the pitch by one half step. A flat will\nlower by one half step. In the example, on the left, just the *Pitch*\nblock `re` is lowered by one half step; on the right, both *Pitch*\nblocks are raised by one half step. (You can also use a double-sharp\nor double-flat accidental.) RUN LIVE\n##### Examples of Double-Sharp and Double-Flat Usage\n\nDouble-sharps (\ud834\udd2a) and double-flats (\ud834\udd2b) are used in certain keys and advanced compositions to preserve correct scale structure or harmonic context. Here are a few examples:\n\n1. **G\u266f Major Scale**  \n   - Notes: G\u266f, A\u266f, B\u266f, C\u266f, D\u266f, E\u266f, F\ud834\udd2a  \n   - F\ud834\udd2a is used instead of G to keep the pattern of moving step by step through the musical alphabet (A to G).\n\n2. **D\u266f Major Scale**  \n   - Notes: D\u266f, E\u266f, F\ud834\udd2a, G\u266f, A\u266f, B\u266f, C\ud834\udd2a  \n   - C\ud834\udd2a is written instead of D so that the note names follow the correct sequence and each letter is used only once.\n\n3. **F\u266d Major Scale**  \n   - Notes: F\u266d, G\u266d, A\u266d, B\ud834\udd2b, C\u266d, D\u266d, E\u266d  \n   - B\ud834\udd2b is used instead of A to preserve the proper spacing between scale steps.\n\n4. **B\u00e9la Bart\u00f3k\u2019s Mikrokosmos No. 136 \u2013 \"Whole-tone Scale\"**  \n   - This piece uses double-flats to keep the note names in the right order, even if some notes sound the same as others.  \n   - Reference: Mikrokosmos on Wikipedia)",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#SHARPS-AND-FLATS"
  },
  {
   "id": "guide:Docs/guide/README.md#15.0",
   "kind": "guide",
   "title": "3.2.3 Adjusting Transposition",
   "text": "#### <a name=\"ADJUST-TRANSPOSITION\">3.2.3 Adjusting Transposition</a>\n\nThere are multiple ways to transpose a pitch: by semitone or scalar\nsteps or by a ratio. The *semitone-transposition* block (above left)\ncan be used to make larger shifts in pitch in half-step units. A\npositive number shifts the pitch up and a negative number shifts the\npitch down. The input must be a whole number. To shift up an entire\noctave, transpose by `12` half-steps. `-12` will shift down an entire\noctave.\n\nThe *Scalar-transposition* block (above right) shifts a pitch based on\nthe current key and mode. For example, in `C Major`, a scalar\ntransposition of `1` would transpose `C` to `D` (even though it is a\ntransposition of `2` half steps). To transpose `E` to `F` is `1`\nscalar step (or `1` half step). To shift an entire octave, scalar\ntranspose by the mode length up or down. (In major scales, the mode\nlength is `7`.) RUN LIVE\n\nThe *Transpose-by-ratio* block shifts a pitch based on a ratio. For\nexample, a ratio of 2:1 would shift a pitch by an octave; a ratio of\n3:2 would shift a pitch by a fifth. RUN LIVE\n\nAs a convenience, a number of standard scalar transpositions are\nprovided: *Unison*, *Second*, *Third*, ..., *Seventh*, *Down third*,\nand *Down sixth*, as well as a transposition for *Octave*.\n\nIn the example above, we take the song we programmed previously and\nraise it by one octave. RUN LIVE\n\nA cent is a unit of measure for the ratio between two frequencies. A\nsemitone is defined as 100 cents. The frequency between two adjacent\npitches would be 50 cents. You can use the *Semitone transpose* block\nto shift a pitch by cents.\n\nIn the example above, G4 + 50 cents is 403Hz. (Recall that G4 is\n392Hz and G#4 is 415Hz). RUN LIVE\n\nYou can also use the ratio block for cents, although the math is a bit\nmore complicated. RUN LIVE\n\nThe *Register* block provides an easy way to modify the register\n(octave) of the notes that follow it. In the example above it is first\nused to bump the `Mi 4` note up by one octave and then to bump the\n`Sol 4` note down by one octave. RUN LIVE",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#ADJUST-TRANSPOSITION"
  },
  {
   "id": "guide:Docs/guide/README.md#16.0",
   "kind": "guide",
   "title": "3.2.4 Summary of Pitch Movements",
   "text": "#### <a name=\"PITCH-MOVEMENT\">3.2.4 Summary of Pitch Movements</a>\n\n| Representation | Pitch Movement | Properties |\n| --- | --- | --- |\n| Scalar Step | scalar | 0=no change |\n| | | 1=next scalar pitch in current key and mode |\n| | | -1=previous scalar pitch in current key and mode |\n| | | If the argument to scalar step is positive, it moves up the scale; if it is negative, it moves down the scale. |\n\n| Music Blocks Code for Scalar Step |\n| --- |\n|  |\n| The example above demonstrates traveling up and down the major scale by moving an octave up from the starting note, do, one note at a time and then back down the same way. RUN LIVE |\n\n| Standard Notation with Scalar Step |\n| --- |\n|  |\n\n| Representation | Pitch Movement | Properties |\n| --- | --- | --- |\n| Transposition | semitone | Creates shifts in pitch by half-steps |\n| | | If the argument to transpose is positive, it will shift upwards in pitch; if it is negative, there will be a downwards shift. |\n| | | There are 12 half-steps shifts per octave. |\n| | | An argument of -12 will shift down one octave. |\n| | | An argument of zero will not change the pitch. |\n\n| Music Blocks Code with Scalar Transpose |\n| --- |\n|  <br> RUN LIVE|\n\n| Standard Notation for Scalar Transpose |\n| --- |\n|  |\n\n| Representation | Pitch Movement | Properties |\n| --- | --- | --- |\n| Transposition | Scalar | Shifts the pitch based on the current key and mode |\n| | | Each number represents a scalar step. |\n| | | Scalar transposition can transform your original key to a new key by counting the notes between the keys. |\n| | | For example: Transposing C-D-E-F by 4 (fifth) will give us G-A-B-C\n| | | To transpose an octave: shift by the mode length (7 in major scales) up or down. |",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#PITCH-MOVEMENT"
  },
  {
   "id": "guide:Docs/guide/README.md#17.0",
   "kind": "guide",
   "title": "3.2.5 Set Key",
   "text": "#### <a name=\"SET-KEY\">3.2.5 Set Key</a>\n\nThe *Set key* block is used to change both the mode and key of the\ncurrent scale. (The current scale is used to define the mapping of\nSolfege [when set Movable Do = True] to notes and also the number of half steps take by the\n*Scalar step* block.) For example, by setting the key to C Major, the\nscale is defined by starting at C (or Do) and applying the pattern of half\nsteps defined by a Major mode. In this case, the pattern of steps\nskips past all of the sharps and flats. (On a piano, C Major is just\nthe white keys).\n\nWhen using the *Set key* block, the mode argument is used to define\nthe pattern of half steps and the key argument is used to define the\nstarting position of the pattern. For example, when mode = \"major\" and\nkey = \"C\", the pattern of half steps is 2 2 1 2 2 2 1 and the first\nnote in the scale from which the pattern is applied is \"C\".\n\n| Set Key Example |\n| --- |\n|  |\n\nUsing the example above, one can modify the arguments to *Set key* in\norder to move up and down one octave in a scale. The example shows G\nMajor scale, which has an F#, but it could be used for any combination\nof key and mode. RUN LIVE\n\n| Standard Notation for Set Key Example |\n| --- |\n|  |\n\nVarious examples for Major modes are shown in the following table.\n\n| Key | Mode | Mode Pattern in Half Steps | Pitch Pattern |\n| --- | --- | --- | --- |\n| C  | Major | 2 2 1 2 2 2 1 | C, D, E, F, G, A, B, C |\n| G  | Major | 2 2 1 2 2 2 1 | G, A, B, C, D, E, F#, G |\n| D  | Major | 2 2 1 2 2 2 1 | D, E, F#, G, A, B, C#, D |\n| F  | Major | 2 2 1 2 2 2 1 | F, G, A, B\u266d, C, D, E, F |\n| B\u266d | Major | 2 2 1 2 2 2 1 | B\u266d, C, D, E\u266d, F, G, A, B\u266d |\n\nThe next table is the same sets of various keys (starting pitches),\nbut the mode is set to \"Dorian\" instead of Major.\n\n| Key | Mode | Mode Pattern in Half Steps | Pitch Pattern |\n| --- | --- | --- | --- |\n| C  | Dorian | 2 1 2 2 2 1 2 | C, D, E\u266d, F, G, A, B\u266d, C |\n| G  | Dorian | 2 1 2 2 2 1 2 | G, A, B\u266d, C, D, E, F, G |\n| D  | Dorian | 2 1 2 2 2 1 2 | D, E, F, G, A, B, C, D |\n| F  | Dorian | 2 1 2 2 2 1 2 | F, G, A\u266d, B\u266d, C, D, E\u266d, F |\n| B\u266d | Dorian | 2 1 2 2 2 1 2 | B\u266d, C, D\u266d, E\u266d, F, G, A\u266d, B\u266d |\n\nThis last table is the same set of keys as the above two tables, but\nthe mode is set to \"Phrygian\".\n\n| Key | Mode | Mode Pattern in Half Steps | Pitch Pattern |\n| --- | --- | --- | --- |\n| C  | Phrygian | 1 2 2 2 1 2 2 | C, D\u266d, E\u266d, F, G, A\u266d, B\u266d, C |\n| G  | Phrygian | 1 2 2 2 1 2 2 | G, A\u266d, B\u266d, C, D, E\u266d, F, G |\n| D  | Phrygian | 1 2 2 2 1 2 2 | D, E\u266d, F, G, A, B\u266d, C, D |\n| F  | Phrygian | 1 2 2 2 1 2 2 | F, G\u266d, A\u266d, B\u266d, C, D\u266d, E\u266d, F |\n| B\u266d | Phrygian | 1 2 2 2 1 2 2 | B\u266d, C\u266d, D\u266d, E\u266d, F, G\u266d, A\u266d, B\u266d |\n\nNotice how in all the examples, the sets with the same mode results in\nthe same \"Mode Pattern of Half Steps\", but the resultant \"Pitch\nPattern\" is different. Also, notice how G Dorian and F Major have the\nsame set of pitches in \"Pitch Pattern\" (they both have B\u266d and no other\nsharps or flats). C Dorian, D Phrygian, and B\u266d",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#SET-KEY"
  },
  {
   "id": "guide:Docs/guide/README.md#17.1",
   "kind": "guide",
   "title": "3.2.5 Set Key",
   "text": " Major all have the same\nset of pitches as well (all three have B\u266d and E\u266d).\n\nIf these lists were expanded further, there would be many more such\nexamples. These are because these modes (Major, Dorian, and Phrygian)\nall have essentially the same modal pattern; the starting point is\njust shifted slightly for each: Dorian could be thought of starting\nfrom the second scale degree of Major and Phrygian from the third, for\nexample. Not all modes have this relationship to Major. The ones that\ndo are: Ionian (Major), Dorian, Phrygian, Lydian, Myxolydian, Aeolian\n(Minor), and Locrian.\n\n**Set Key & Scalar Step**\n\nThe *Set key* block is used to select a subset of notes in the given\ntemperament. (By default, Music Blocks uses equal temperament of 12\nequal divisions of the octave. The key and mode determine which of\nthese notes will be used.)\n\n**Set Key & Movable Do**\n\nThe *Set Key* block will change the key and mode of the mapping\nbetween solfege, e.g., `Do`, `Re`, `Mi`, to note names, e.g., `F#`,\n`G#`, `A#`, when in F# Major.  It only impacts the mapping of solfege \nwhen the *movable Do* block is set to True.\n\nYou can find the *Set key* block on the *Intervals* palette.\n\n| Music Blocks for Set Key and Movable Do | \n| --- |\n|  <br> RUN LIVE|\n\n| Standard Notation for Set Key and Movable Do |\n| --- |\n|  |\n\n| Representation | Pitch Movement | Properties |\n| --- | --- | --- |\n| Scale Degree | Scalar | The key block sets the key and mode. |\n| | | The scale degree blocks indicate which position the pitch is taking in the scale relative to the tonic which is \"scale degree 1\". |\n\n| Music Blocks Code with Scale Degrees 1-5 |\n| --- |\n|  <br> RUN LIVE|\n\n| Standard Notation for Scale Degrees 1-5 |\n| --- |\n|  |\n\n| Representation | Pitch Movement | Properties |\n| --- | --- | --- |\n| Movable \u201cDo\u201d | Advanced transposition by mode | Movable Do in combination with the Scale/Mode blocks will transpose sections of music in a nuanced way. |\n| | | The Set-key block allows you to  change both the mode and key of how solfege is mapped to the notes. |\n| | | For example, in C major - Do is C, Re is D, Mi is E, etc. |\n| | | In F major - Do is F, Re is G, Mi is A |\n\n| Music Blocks Code with Set Key and Movable Do |\n| --- |\n|   <br> RUN LIVE|\n\n| Standard Notation Code for Set Key and Movable Do |\n| --- |\n|  |\n\n| Representation | Pitch Movement | Properties |\n| --- | --- | --- |\n| Movable \u201cDo\u201d | Advanced transposition by mode | You also have the option of changing the mode to Minor, Major, Chromatic, and many other exotic modes like hirajoshi, as shown in the example below. |\n\n| Music Blocks for Set Key and Scalar Step |\n| --- |\n|  <br> RUN LIVE|\n\n| Standard Notation with Set Key and Scalar Step |\n| --- |\n|  |",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#SET-KEY"
  },
  {
   "id": "guide:Docs/guide/README.md#18.0",
   "kind": "guide",
   "title": "3.2.6 Fixed and Movable Pitch Systems",
   "text": "#### <a name=\"FIXED-AND-MOVABLE-PITCH-SYSTEMS\">3.2.6 Fixed and Movable Pitch Systems</a>\n\nMusic Blocks allows users to express and explore musical ideas in a\nvariety of different systems. The main systems of expression are fixed\nand movable.\n\n**Fixed and Movable Systems**\n\nFixed pitch systems represent pitches in an absolute way. Pitches in a\nfixed system do not change, regardless of a tonal context (such as key\nor mode). Movable systems, on the other hand, represent pitches in a\nrelative way based on their tonal context.\n\nAn example of a fixed system is Alphabet Notation. Pitches are\nexpressed as `A`, `B`, `C`, `D`, `E`, `F`, and `G`. Regardless of\nwhether the key is C major or G minor, the pitch of `G` is the\nsame. In Alphabet Notation, pitches are the same (\"fixed\") regardless\nof the context.\n\n System\")\n\nAn example of a movable system is Scale Degree. Pitches are expressed\nas `1`, `2`, `3`, `4`, `5`, `6`, and `7`. For C major, these pitches\nare `C`, `D`, `E`, `F`, `G`, `A`, and `B`. For G (natural) minor,\nthese pitches are `G`, `A`, `B\u266d`, `C`, `D`, `E\u266d`, and `F`. For D\ndorian, these pitches are `D`, `E`, `F`, `G`, `A`, `B`, and `C`. In\nall three examples, the pitches are determined by the tonal context.\n\n System\")\n\nSolfege is an example of a system that can be either fixed or movable;\nit can either be a fixed system (Fixed Solfege) or a movable system\n(Movable Solfege).\n\nFixed Solfege works like the alphabet system; `La` is `A`, `Ti` is\n`B`, `Do` is `C`, etc. Context does not affect the sounding\npitch. Movable Solfege works like the Scale Degree system; for any\nmajor, `Do` is 1st scale degree, `Re` is 2nd, `Mi` is 3rd, `Fa` is\n4th, etc. Hence, in Movable Solfege in the key of G (natural) minor,\n`Do` is `G`, `Re` is `A`, et al.\n\nMusic Blocks users can create and preview code in both Fixed Solfege\nand Movable Solfege. Teachers and learners may use either system (or\nboth) to express their musical ideas as well as deepen their\nunderstanding of music.\n\n**Using Tonal Context with Movable Systems**\n\nFor movable systems an important point of context is its key and\nmode. For \"C Major\", the key is \"C\" and the mode is \"Major\" (also\ncalled Ionian). Key and mode are important as they define the tonal\nframework, i.e., which pitches are \"in\" and which are \"out\". It also\ndefines the function of the pitches within the framework. This is why\nfor scale degrees `1`, `2`, `3`, `4`, and `5`, the expected result for\nC major is `C`, `D`, `E`, `F`, and `G` (skipping any sharps/flats),\nwhile those same scale degrees for D major are `D`, `E`, `F#`, `G`,\nand `A`. The set of pitches that make up C major have no sharps or\nflats, so they are skipped. D major has two sharps, `F#` and `C#`. The\n`F#` is the 3rd scale degree for D major.\n\nScale Degree with *Set Key* is a very powerful tool for expression. It\nis also very common in music pedagogy. However, because the number\nvalues 1-7 are hard wired into this system, it is a tool that works\nbest to express seven-pitch tonal fra",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#FIXED-AND-MOVABLE-PITCH-SYSTEMS"
  },
  {
   "id": "guide:Docs/guide/README.md#18.1",
   "kind": "guide",
   "title": "3.2.6 Fixed and Movable Pitch Systems",
   "text": "meworks (e.g. major, minor, and\nother common seven pitch scales). For musical ideas where a more\npurely mathematical form of expression is required, Music Blocks\noffers the user the *nth Modal Pitch* block.\n\n*nth Modal Pitch* is similar to *Scale Degree* in that it is a movable\nsystem that uses numbers to express pitches. However, unlike *Scale\nDegree*, *nth Modal Pitch* starts at `0`, allows for negative\nnumbers, and is not restricted to a seven-pitch tonal framework. `0`\nis the first pitch of the mode, `1` is the next pitch, `2` is the\npitch above that, etc. `-1` is the pitch before the first pitch of\nthe mode. This tool is especially helpful for expressing a musical\nidea that requires computation as you can run computations directly\non the number value. It is also helpful if you are, for example,\ncreating music in a whole tone (six note) pitch space. In the case of\n*Set Key* set to \"whole tone\", `6` would be the octave above.\n\n**Pitch Number, MIDI, and Set Pitch Number Offset**\n\n*Pitch Number* is similar to *nth Modal Pitch* in that it is a\nzero-based, mathematical system to express pitches. However, unlike\n*nth Modal Pitch*, *Pitch Number* disregards any tonal framework. It\nis also chromatic by default, meaning that its pitch space includes\nthe sharp/flat pitches (black keys on piano) as well as the natural\npitches (white keys on piano). By default, middle C (C_4) is `0`. The\nC major scale in the 4th octave is `0`, `2`, `4`, `5`, `7`, `9`, and\n`11`. `12` is the C an octave above middle C (C_5). This system is\nuseful mathematically, but because it disregards key, it is difficult\nto control when creating music. That being said, fretted instruments\nsuch as ukulele and guitar use this system to express pitch, so it is\na good system for expressing how these instruments work.\n\nMIDI also uses a similar system to *Pitch Number* to express pitches,\nbut the 0 is offset from Music Blocks' default. In order to change the\nsounding pitch of `0` for *Pitch Number*, use *set pitch number\noffset*. This makes *Pitch Number* blocks behave as a relative system\nas it transposes the pitches up or down accordingly (but has no effect\non key).\n\n**Two Subsystems for Movable**\n\nFor Movable Do, there exists yet two more systems. One system, which\nwe call `Movable=Do`, allows the user to express solfege syllables in\nrelation to the Major mode. Therefore, if a user were to specify A\nminor, then La would be A, the first scale degree in A Minor. The\nother system, which we call `Movable=La` allows the user to express\nsolfege in relation to the particular mode specified. Therefore, if a\nuser were to specify A Minor, then Do would be A. *Scale Degree* works\nlike `Movable=La` by default such that `1` is always the first pitch\nof a given mode.\n\nBecause some users may want to explicitly spell out all of the pitches\nregardless of the chosen key, we allow them to use Scale Degree with\nthe *Movable Do* block (remember, Scale Degree works like Movable=La\nby default). Please see this\n",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#FIXED-AND-MOVABLE-PITCH-SYSTEMS"
  },
  {
   "id": "guide:Docs/guide/README.md#18.2",
   "kind": "guide",
   "title": "3.2.6 Fixed and Movable Pitch Systems",
   "text": "code\nas an example.\n\nThe following chart describes the behavior of different blocks\ndepending on whether or not a *Movable Do* block is present.\n\n| Block(s) | Fixed or Movable? (Do or La?) | Set Key Transformation? |\n| --- | --- | --- |\n| Alphabet Pitch | Fixed | No effect. |\n| Solfege | Fixed by default  | No effect. |\n| Solfege and Movable=Do | Specified via \"movable\" block set to Do | Yes. |\n| Solfege and Movable=La | Specified via \"movable\" block set to La | Yes. Works like Scale Degree. |\n| n^th modal pitch | Movable | Yes. Good for modes of any length. |\n| Scale Degree | Movable | Yes. Most useful for 7 note systems. Works just like Movable=La for Solfege by default. |\n| Scale Degree and Movable=Do | Movable | Yes. When preceded by Movable=Do, the user can be explicit in their spelling. |\n| Scalar Step | Movable | Yes. Navigates up/down within *nth modal pitch* space. |\n| Scalar Interval | Movable | Yes. Adds above/under within *nth modal pitch* space. |\n| Scalar Inversion | Movable | Yes. Inversion around a specified axis within *nth modal pitch* space. |\n| Pitch Number | Movable | No effect. Pitches can be transformed via Set Pitch Number Offset. |\n\n**Illustrative example:**\n\nThe following example demonstrates how the Scale Degree functionality\ncombines math and musical modifiers. When combining numbers and\naccidentals, it recreates the same functionality as the *Scale Degree*\nblock.\n\nRUN LIVE",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#FIXED-AND-MOVABLE-PITCH-SYSTEMS"
  },
  {
   "id": "guide:Docs/guide/README.md#19.0",
   "kind": "guide",
   "title": "3.2.7 Intervals",
   "text": "#### <a name=\"INTERVALS\">3.2.7 Intervals</a>\n\nRUN LIVE\n\nThe *Scalar interval* block calculates a relative interval based on\nthe current mode, skipping all notes outside of the mode. For example,\na *fifth*, and adds the additional pitches to a note's playback. In\nthe figure, we add `La` to `Re` and `Ti` to `Mi`.\n\nAs a convenience, a number of standard scalar intervals are provided\non the *Intervals* palette: *Unison*, *Second*, *Third*, ...,\n*Seventh*, *Down third*, and *Down sixth*.\n\nThe *Scalar interval measure* block can be used to measure the number\nof scalar steps between two pitched.",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#INTERVALS"
  },
  {
   "id": "guide:Docs/guide/README.md#20.0",
@@ -3469,21 +3469,21 @@
   "kind": "guide",
   "title": "3.2.10 Converters",
   "text": "#### <a name=\"CONVERTERS\">3.2.10 Converters</a>\n\nConverters are used to transform one form of inputs into other, more\nusable form of outputs. This section of the guide will talk about the\nvarious conversion options Music Blocks has to offer.\n\nGeneralized shape of a converter is:\n\nwhere the right argument is converted accordingly, and output is\nreceived on the left side.\n\n**Note:** Before an introduction of the different types of converters,\na little introduction on Y staff in Music Blocks. Staff is a set of\nhorizontal lines and spaces and different positions along Y axis\nrepresents different notes. [C, D, E, F, G, A, B]",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#CONVERTERS"
  },
  {
   "id": "guide:Docs/guide/README.md#25.0",
   "kind": "guide",
   "title": "3.2.10.1 Y to Pitch",
   "text": "#### <a name=\"y-to-pitch\">3.2.10.1 Y to Pitch</a>\n\nThis converter takes input in the form of a number that represents\nStaff Y position in pixels, and processes the value such that it can\nbe used with certain pitch blocks (pitch number, nth modal pitch,\npitch) to produce notes corresponding to given Staff Y position as an\nargument.\n\nAdditionally, the block can be plugged into a print block to view the\nconverted note value.",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#y-to-pitch"
  },
  {
   "id": "guide:Docs/guide/README.md#26.0",
   "kind": "guide",
   "title": "3.2.10.2 Pitch converter",
   "text": "#### <a name=\"pitch-converter\">3.2.10.2 Pitch converter</a>\n\nPitch converter offers a range of options through a pie-menu based\ninterface and it can potentially convert or extract info out of the\ncurrent playing pitch using the current pitch block as an input.  It\ncan also take custom input in form or solfege, hertz, pitch number\netc.\n\nAll these options are provided in the form of a pie-menu which can be\naccessed simply by clicking on the converter.\n\nBelow explained is the utility of every conversion option:",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#pitch-converter"
  },
  {
   "id": "guide:Docs/guide/README.md#27.0",
@@ -3560,70 +3560,70 @@
   "kind": "guide",
   "title": "3.2.10.3 Number to Octave",
   "text": "#### <a name=\"number-2-octave\">3.2.10.3 Number to Octave  </a>\n  \n\nThis converter takes a numeric value which denotes pitch number and\nreturns the octave corresponding to that pitch number.",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#number-2-octave"
  },
  {
   "id": "guide:Docs/guide/README.md#38.0",
   "kind": "guide",
   "title": "3.2.10.4 Number to Pitch",
   "text": "#### <a name=\"number-2-pitch\">3.2.10.4 Number to Pitch</a>\n\nThis converter takes a numeric value which denotes pitch number and\nreturns the pitch name corresponding to that pitch number. No octave\nis inferred.\n\n| Converter Name | Description |\n| --- | --- |\n| alphabet | Converts pitch to letter (as defined above). G maps to G. G\u266f maps to G#. |\n| alphabet class | Converts pitch to letter (as defined above). G maps to G. G\u266f also maps to G. |\n| solfege syllable | Converts pitch to solfege (as defined above). G maps to sol. |\n| solfege class | Converts pitch to solfege class (as defined above). G maps to sol. G\u266f maps to sol.|\n| pitch class | Converts pitch to pitch class (as defined above). G maps to 7. |\n| scalar class | Converts pitch to scalar class (as defined above). G maps to 5. |\n| scale degree | Converts pitch to scale degree (as defined above). G maps to 5. |\n| nth degree | Converts pitch to nth degree (as defined above). G maps to 4. |\n| staff y | Maps the current pitch to a y value that corresponds to a position on the staff. G4 maps to 50. |\n| pitch number | Converts pitch to pitch number (as defined above). G maps to 7. |\n| pitch in hertz | Converts pitch to hertz. G4 maps to 392Hz. |\n| pitch to color | Converts pitch to a color value (0-100). C maps to 0, G maps to 58.3, etc. |\n| pitch to shade | Converts the octave value of the current pitch to a shade. Octave 4 maps to 50. |",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#number-2-pitch"
  },
  {
   "id": "guide:Docs/guide/README.md#40.0",
   "kind": "guide",
   "title": "3.3.1 Dotted Notes",
   "text": "#### <a name=\"DOTTED\">3.3.1 Dotted Notes</a>\n\nYou can \"dot\" notes using the *Dot* block. A dotted note extends the\nrhythmic duration of a note by 50%. E.g., a dotted quarter note will\nplay for `3/8` `(i.e. 1/4 + 1/8)` of a beat. A dotted eighth note will\nplay for `3/16` `(i.e. 1/8 + 1/16)` of a beat. A double dot extends\nthe duration by `75%` `(i.e. 50% + [50% of 50%])`. For example, a\ndouble-dotted quarter note will play for `7/16` `(i.e. 1/4 + 1/8 +\n1/16)` of a beat (which is the same as `4/16 + 2/16 + 1/16 =\n7/16`).\nRUN LIVE\n\nThe dot block is useful as an expression of musical rhythm--it is\nconvenient and helps to organize musical ideas (e.g. many melodies use\ndots as the basis of their rhythmic motifs), however you can achieve\nthe same rhythmic result as dot by putting the calculation directly\ninto note value as well. For example, indicating `3/8` instead of\n`1/4` will result in a dotted quarter note.\n\nThe chart below shows two common examples, dotted quarter and dotted\neighth, and how to achieve them with either the dot block or by direct\ncalculation into a note's note value.",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#DOTTED"
  },
  {
   "id": "guide:Docs/guide/README.md#41.0",
   "kind": "guide",
   "title": "3.3.2 Speeding Up and Slowing Down Notes via Mathematical Operations",
   "text": "#### <a name=\"MULTIPLY-AND-DIVIDE\">3.3.2 Speeding Up and Slowing Down Notes via Mathematical Operations</a>\n\nYou can also multiply (or divide) the note value, which will change\nthe duration of the notes by changing their note values. Multiplying\nthe note value of an `1/8` note by `1/2` is the equivalent of playing\na `1/16` note (i.e. `1/2 * 1/8 = 1/16`) . Multiplying the note value\nof an `1/8` note by `2/1` (which has the effect of dividing by `1/2`)\nwill result in the equivalent of a `1/4` note.\nRUN LIVE\n\nIn the above example, the sequence of drum note values is\ndecreased over time, at each repetition.\nRUN LIVE",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#MULTIPLY-AND-DIVIDE"
  },
  {
   "id": "guide:Docs/guide/README.md#42.0",
   "kind": "guide",
   "title": "3.3.3 Repeating Notes",
   "text": "#### <a name=\"REPETITION\">3.3.3 Repeating Notes</a>\n\nThere are several ways to repeat notes. The *Repeat* block will play a\nsequence of notes multiple times; the *Duplicate* block will repeat each\nnote in a sequence.\n\nIn the example, on the left, the result would be `Sol, Re, Sol, Sol,\nRe, Sol, Sol, Re, Sol, Sol, Re, Sol`; on the right the result would be\n`Sol, Sol, Sol, Sol, Re, Re, Re, Re, Sol, Sol, Sol, Sol`.\nRUN LIVE",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#REPETITION"
  },
  {
   "id": "guide:Docs/guide/README.md#43.0",
   "kind": "guide",
   "title": "3.3.4 Swinging Notes and Tied Notes",
   "text": "#### <a name=\"SWINGING\">3.3.4 Swinging Notes and Tied Notes</a>\n\nRUN LIVE\n\nThe *Swing* block works on pairs of notes (specified by note value),\nadding some duration (specified by swing value) to the first note and\ntaking the same amount from the second note. Notes that do not match\nnote value are unchanged.\n\nIn the example, `fa4` would be played as a `1/6` note and `sol4` would\nbe played as a `1/12` note (`1/8 + 1/24 === 1/6` and `1/8 - 1/24 ===\n1/12`). Observe that the total duration of the pair of notes is\nunchanged.\n\nTie also works on pairs of notes, combining them into one note. (The\nnotes must be identical in pitch, but can vary in rhythm.)",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#SWINGING"
  },
  {
   "id": "guide:Docs/guide/README.md#44.0",
   "kind": "guide",
   "title": "3.3.5 Beat",
   "text": "#### <a name=\"BEAT\">3.3.5 Beat</a>\n\nThe beat of the music is determined by the *Meter* block (by default,\nit is set to 4:4).\n\nThe *Pickup* block can be used to accommodate any notes that come in\nbefore the beat.\n\nThe Beat count block is the number of the current beat, eg 1, 2, 3, or 4. \nIn the figure, it is used to take an action on the first beat of each measure.\n\nThe Measure count block returns the current measure.\n\nSpecifying beat is useful in that you can have the character of a note\nvary depending upon the beat. In the example below, the volume of\nnotes on Beat `1` and Beat `3` are increased, while the volume of off\nbeats is decreased.\n\nThe *On-Beat-Do* and *Off-Beat-Do* blocks let you specify actions to\ntake on specific beats. (Note that the action is run before any blocks\ninside the note block associated with the beat are run.)\n\nMore examples can be found in the Graphics\nsection below.",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#BEAT"
  },
  {
   "id": "guide:Docs/guide/README.md#45.0",
   "kind": "guide",
   "title": "3.3.6 Staccato and Slur",
   "text": "#### <a name=\"BEAT-TRANSFORMATIONS\">3.3.6 Staccato and Slur</a>\n\nThe *Staccato* block shortens the length of the actual\nnote&mdash;making them tighter bursts&mdash;while maintaining the\nspecified rhythmic value of the notes.\n\nThe *Slur* block lengthens the sustain of notes&mdash;running longer than\nthe noted duration and blending it into the next note&mdash;while\nmaintaining the specified rhythmic value of the notes.\n\nRUN LIVE",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#BEAT-TRANSFORMATIONS"
  },
  {
   "id": "guide:Docs/guide/README.md#46.0",
   "kind": "guide",
   "title": "3.3.7 Backwards",
   "text": "#### <a name=\"BACKWARDS\">3.3.7 Backwards</a>\n\nThe *Backward* block will play the contained notes in reverse order\n(retrograde). In the example above, the notes in `chunk` are played as\n`Sol`, `Ti`, `La`, `Sol`, i.e., from the bottom to the top of the\nstack.\n\nAn example from Bach is provided. In the example, there are two\nvoices, one which plays the composition forward and one that plays the\nsame composition backward.\nRUN LIVE\n\nNote that all of the blocks inside a *Backward* block are reverse, so\nuse this feature with caution if you include logic intermixed with\nnotes.",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#BACKWARDS"
  },
  {
   "id": "guide:Docs/guide/README.md#48.0",
   "kind": "guide",
   "title": "3.4.1 Set Volume and Crescendo",
   "text": "#### <a name=\"VOLUME-TRANSFORMATIONS\">3.4.1 Set Volume and Crescendo</a>\n\nThe *Set master volume* block will change the master volume. The\ndefault is `50`; the range is `0` (silence) to `100` (full volume).\n\nThe *Set synth volume* block will change the volume of a particular\nsynth, e.g., `violin`, `snare drum`, etc. The default volume is `50`;\nthe range is `0` (silence) to `100` (full volume). In the example, the\n*synth name* block is used to select the current synth.\n\nAs a convenience, a number of standard volume blocks are provided:\nfrom loudest to quietest, there is *fff*, *ff* *f*, *mf*, *mp*, *p*,\n*pp*, and *ppp*. In musical terms \"f\" means \"forte\" or loud, \"p\" means\n\"piano\" or soft, and \"m\" means \"mezzo\" or middle.\n\nThe *Set Relative Volume* block modifies the clamped note's volume\naccording to the input value of the block in an added (or subtracted\nwhen negative) percentage with respect to the original volume. For\nexample, `100` would mean doubling the current volume.\n\nThe *Crescendo* block will increase (or decrease) the volume of the\ncontained notes by a specified amount for every note played. For\nexample, if you have 3 notes in sequence contained in a *Crescendo*\nblock with a value of `5`, the final note will be at 15% more \nthan the original value for volume.\n\nRUN LIVE\n\nNOTE: The *Crescendo* block does not alter the volume of a note as it\nis being played. Music Blocks does not yet have this functionality.",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#VOLUME-TRANSFORMATIONS"
  },
  {
   "id": "guide:Docs/guide/README.md#49.0",
@@ -3644,224 +3644,224 @@
   "kind": "guide",
   "title": "3.4.4 Vibrato, Tremelo, et al.",
   "text": "#### <a name=\"VIBRATO\"></a>3.4.4 Vibrato, Tremelo, et al.\n\nThe *Vibrato* Block adds a rapid variation in pitch to any contained\nnotes. The intensity of the variation ranges from `1` to `100` (cents),\ne.g. plus or minus up to one half step. The rate argument determines\nthe rate of the variation.\n\nThe other effects blocks also modulate pitch over time. Give them a try.\nRUN LIVE",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#VIBRATO"
  },
  {
   "id": "guide:Docs/guide/README.md#52.0",
   "kind": "guide",
   "title": "3.5 Voices",
   "text": "### <a name=\"VOICES\">3.5 Voices</a>\n\nEach *Start* block runs as a separate voice in Music Blocks. (When\nyou click on the Run button, all of the *Start* blocks are run\nconcurrently.)\n\nIf we put our song into an action...\n\n...we can run it from multiple *Start* blocks.\n\nIt gets more interesting if we shift up and down octaves.\n\nAnd even more interesting if we bring the various voices offset in time\nRUN LIVE\n\nAn alternative to use a preprogrammed delay is to use the *Broadcast*\nblock to bring in multiple voices. In the example above, after each\nsection of the song is played, a new event is broadcasted, bringing in\na new voice. Note the use of the *Mouse Sync* block. This ensures that\nthe multiple voices are synced to the same master clock.\nRUN LIVE\n\nA special *Start drum* version of the *Start* block is available for\nlaying down a drum track. Any *Pitch* blocks encountered while starting\nfrom a drum will be played as `C2` with the default drum sample. In\nthe example above, all of the notes in `chunk` will be played with a\nkick drum.\nRUN LIVE",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#VOICES"
  },
  {
   "id": "guide:Docs/guide/README.md#53.0",
   "kind": "guide",
   "title": "3.6 Adding graphics",
   "text": "### <a name=\"GRAPHICS\">3.6 Adding graphics</a>\n\nTurtle graphics can be combined with the music blocks. By placing\ngraphics blocks, e.g., *Forward* and *Right*, inside of *Note value*\nblocks, the graphics stay in sync with the music. In this example, the\nturtle moves forward each time a quarter note is played. It turns\nright during the eighth note. The pitch is decreased by one half step,\nthe pen size decreases, and the pen color increases at each step in\nthe inner repeat loop.\nRUN LIVE\n\nAnother example of graphics synchronized to the music by placing the\ngraphics commands inside of *Note value* blocks. RUN LIVE\n\nAnother approach to graphics is to use modulate them based on the\nbeat. In the example above, we call the same graphics\naction for each note, but the parameters associated with the action,\nsuch as pen width, are dependent upon which beat we are on. On Beat 1,\nthe pen size is set to `50` and the volume to `75`. On Beat `3`, the\npen size is set to `25` and the volume to `50`. On off beats, the pen\nsize is set to `5` and the volume to `5`. The resultant graphic is\nshown below. RUN LIVE\n\nThe *On-Every-Note-Do* block lets you specify an action to take\nwhenever a note is played. In the example above, the note value is\nused to determine the portion of an arc to draw, i.e., a 1/4 note\ndraws a 1/4 circle, a 1/2 note draw 1/2 circle, and a whole note draws\na full circle.\n\nThe *On-Every-Note-Do* block is found in the Crab Canon project on the\nPlanet to \"plot the music\". The mouse moves up and down based on the\nchange in pich between notes and to the right in proportion to the\nnote value.\n\nRUN LIVE\n\nMusic Blocks has an internal \"conductor\" maintaining the beat.  When\nthe Run button is clicked, the program begins and an internal master\n(or \"conductor\") clock starts up. All of the music tries to stay\nsynced to that clock.\n\nFor example, if you have multiple voices (mice), they all share the\nsame conductor in order to keep on the same beat. If a voice (mouse)\nis falling behind, Music Blocks tries to catch up on the next note by\ntruncating it. If it is an 1/8 note behind and the next note is a 1/2\nnote, then only an 3/8 note would be played, so as to catch up. That\nis a somewhat extreme example\u2014usually the timing errors are only\nvery very small differences.\n\nBut in some situations, the timing errors can be very large. This is\nwhen the *No-clock* block is used.\n\nA typical problem is when the music is not played\ncontinuously. Imagine an interactive game where a hero is battling a\nmonster. Our hero plays theme music whenever the monster is\ndefeated. But that might occur at any time, hence it is not going to\nbe in sync with the conductor. The offset could be tens of\nseconds. This would mean that all of the notes in the theme music\nmight be consumed by trying to catch up with the conductor. The\n*No-clock* block essentially says, do your own thing and don't worry\nabout the conductor.\n\nIn this example, because the computation and graphics are more\ncomplex, a *No",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#GRAPHICS"
  },
  {
   "id": "guide:Docs/guide/README.md#53.1",
   "kind": "guide",
   "title": "3.6 Adding graphics",
   "text": "-clock* block is used to decouple the graphics from the\nmaster clock. The \"No-clock* block prioritizes the sequence of\nactions over the specified rhythm.\n\nAnother example of embedding graphics into notes: in case, a recursive\ntree drawing, where the pitch goes up as the branches ascend.\nRUN LIVE",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#GRAPHICS"
  },
  {
   "id": "guide:Docs/guide/README.md#54.0",
   "kind": "guide",
   "title": "3.7 Interactions",
   "text": "### <a name=\"INTERACTIONS\">3.7 Interactions</a>\n\nThere are many ways to be interactive with Music Blocks, including\ntracking the mouse position to impact some aspect of the music.\n\nFor example, we can launch the phrases (chunks) interactively. We use\nthe mouse position to generate a suffix: `0`, `1`, `2`, or `3`,\ndepending on the quadrant. When the mouse is in the lower-left\nquadrant, `chunk0` is played; lower-right quadrant, `chunk1`;\nupper-left quadrant, `chunk2`; and upper-right quadrant, `chunk3`.\nRUN LIVE\n\nIn the example above, a simple two-key piano is created by associating\n*click* events on two different turtles with individual notes. Can you\nmake an 8-key piano?\nRUN LIVE\n\nYou can also add a bit of randomness to your music. In the top example\nabove, the *One-of* block is used to randomly assign either `Do` or\n`Re` each time the *Note value* block is played. In the bottom example\nabove, the *One-of* block is used to randomly select between `chunk1`\nand `chunk2`.\n\n<a name=\"musical-paint\"></a>\n\nMusical Paint has been a popular activity dating back to programs such\nas Dan Franzblau's *Vidsizer* (1979) or Morwaread Farbood's\n*Hyperscore* (2002). Music Blocks can be used to create musical paint\nas well. In the somewhat ambitious example below, we go a step further\nthan the typical paint program in that you can not only paint music (a\nla Vidsizer) and playback your painting as a composition (a la\nHyperscore), but also generate *Note* blocks from your composition.\n\nThe program works by first creating an array from the heap that\ncorresponds to a 20x12 grid of notes on the screen: 20 columns,\nrepresenting time from left to right; and 12 rows, corresponding to\nscalar pitch values, which increase in value from the bottom to the\ntop.\n\nThe *record* action repeatedly calls the *paint* action until the\n*playback* button is clicked.\n\nThe *paint* action tracks the mouse (*Set XY* to *cursor x* and\n*cursor y*) and, if the mouse button is pressed, marks an entry in the\narray corresponding to that note, plays the note, and leaves behind a\n\"drop of paint\".\n\nThe *playback* action is invoked by clicking on the *play* mouse,\nwhich sets *recording* to `0`, thus breaking out of the paint \"while\nloop\". Playback scans each column in the array from left to right for\npitches to play and generates a chord of pitches for each column.\n\nOnce the *playback* action is complete, the *save* action is\ninvoked. Again each column in the array is scanned, but this time,\ninstead of playing notes, the *Make Block* block is called in order to\ngenerate a stack of notes that correspond to the composition. This\nstack can be copied and pasted into another composition.\n\nWhile a bit fanciful, this example, which can be run by clicking on\nthe link below, takes musical paint in a novel direction.\n\nRUN LIVE",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#INTERACTIONS"
  },
  {
   "id": "guide:Docs/guide/README.md#55.0",
   "kind": "guide",
   "title": "3.8 Ensemble",
   "text": "### <a name=\"ENSEMBLE\">3.8 Ensemble</a>\n\nMuch of music involves multiple instruments (voices or \"mice\" in Music\nBlocks) playing together. There are a number of special blocks that\ncan be used to coordinate the actions of an ensemble of mice.\n\nThis section will guide about different ensemble blocks, which\ncommunicate the status of mice by name, including notes played,\ncurrent pen color, pitch number, etc.\n\nTo use the ensemble blocks, you must assign a name to each mouse, as\nwe will reference each mouse by its name.\n\nUse the *Mouse count* block in combination with the *Nth mouse name*\nblock to iterate through all of the mice.\n\nThe *Mouse sync* block aligns the beat count between mice.\n\nThe *Mouse index heap* block returns a value in the heap at a specified\nlocation for a specified mouse.\n\nYou can use the dictionary entries to data between mice. The *Get\nvalue* block lets you specify a mouse name and the value you want to\naccess. For example, you can access a mouse's pen attributes, such as\ncolor, shade, and grey values.\n\nYou can also access the mouse's graphics attributes, such as x, y, and\nheading. You can also set attributes of a mouse using the *Set value*\nblock. In the example, a mouse's heading is set to 90.\n\nSome music status is also available through the dictionary. You can\naccess a mouse's \"current pitch\", \"pitch number\", \"note value\", the\nnumber of \"notes played\".\n\nThe dictionary can be used to share other things too. Just set a\n*key/value* pair with one mouse and access it from another.\n\nOther Ensemble blocks include:\n\nThe *Found mouse* block will return true if the specified mouse can be found.\n\nThe *Set mouse* block sends a stack of blocks to be run by the specified mouse.",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#ENSEMBLE"
  },
  {
   "id": "guide:Docs/guide/README.md#56.0",
   "kind": "guide",
   "title": "3.9 Program Blocks",
   "text": "### <a name=\"PROGRAM-BLOCKS\">3.9 Program Blocks</a>\n\nThe *Program* palette contains blocks that allow you to manipulate the program itself, manage data (heaps and dictionaries), and interact with the project environment.\n\nFor a detailed reference of these blocks, please see the Program Palette section in the documentation.\n\nThese blocks are particularly useful for creating meta-programming projects, such as the Musical Paint example, where the *Make Block* is used to generate code from a drawing.",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#PROGRAM-BLOCKS"
  },
  {
   "id": "guide:Docs/guide/README.md#57.0",
   "kind": "guide",
   "title": "4. Widgets",
   "text": "## <a name=\"WIDGETS\">4. Widgets</a>\n\nPrevious Section (3. Programming with Music) | Back to Table of Contents | Next Section (5. Beyond Music Blocks)\n\nThis section of the guide will talk about the various Widgets that can\nbe used within Music Blocks to enhance your experience.\n\nEvery widget has a menu with at least two buttons.\n\nYou can hide the widget by clicking on the *Close* button.\n\nYou can move the widget by dragging its containing the window.",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#WIDGETS"
  },
  {
   "id": "guide:Docs/guide/README.md#58.0",
   "kind": "guide",
   "title": "4.1 Monitoring Status",
   "text": "### <a name=\"status\">4.1 Monitoring Status</a>\n\nThe *Status widget* is a tool for inspecting the status of Music\nBlocks as it is running. By default, the key, BPM, and volume are\ndisplayed. Also, each note is displayed as it is played. There is one\nrow per voice in the status table.\nRUN LIVE\n\nAdditional *Print* blocks can be added to the *Status* widget to\ndisplay additional music factors, e.g., duplicate, transposition,\nskip, staccato and slur, and\ngraphics factors, e.g., x, y, heading, color,\nshade, grey, and pensize.\n\nYou can do additional programming within the status block. In the\nexample above, `whole notes played` is multiplied by `4` (to calculate\nquarter notes played) before being displayed.\nRUN LIVE",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#status"
  },
  {
   "id": "guide:Docs/guide/README.md#59.0",
   "kind": "guide",
   "title": "4.2 Generating Chunks of Notes",
   "text": "### <a name=\"GENERATION\"></a>4.2 Generating Chunks of Notes \n\nUsing the Phrase Maker, it is possible to generate chunks of\nnotes at a much faster speed.",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#GENERATION"
  },
  {
   "id": "guide:Docs/guide/README.md#60.0",
   "kind": "guide",
   "title": "4.2.1 The Phrase Maker",
   "text": "#### <a name=\"pitch-time\">4.2.1 The Phrase Maker</a>\n\nMusic Blocks provides a widget, the *Phrase maker*, as a scaffold\nfor getting started.\n\nOnce you've launched Music Blocks in your browser, start by clicking\non the *Phrase maker* stack that appears in the middle of the\nscreen. (For the moment, ignore the *Start* block.) You'll see a grid\norganized vertically by pitch and horizontally by rhythm.\n\nThe matrix in the figure above has three *Pitch* blocks and one\n*Rhythm* block, which is used to create a 3 x 3 grid of pitch and\ntime.\n\nNote that the default matrix has five *Pitch* blocks, one *Drum*\nblock, and two *Mouse* (movement) blocks. Hence, you will see eight\nrows, one for each pitch, drum, and mouse (movement). (A ninth row at\nthe bottom is used for specifying the rhythms associated with each\nnote.) Also by default, there are two *Rhythm* blocks, which specifies\nsix quarter `(1/4)` notes followed by one half `(1/2)` note.\n\nBy clicking on individual cells in the grid, you should hear\nindividual notes (or chords if you click on more than one cell in a\ncolumn). In the figure, three quarter notes are selected (black\ncells). First `Re 4`, followed by `Mi 4`, followed by `Sol 4`.\n\nIf you click on the *Play* button (found in the top row of the grid),\nyou will hear a sequence of notes played (from left to right): `Re 4`,\n`Mi 4`, `Sol 4`.\n\nOnce you have a group of notes (a \"chunk\") that you like, click on the\n*Save* button (just to the right of the *Play* button). This will\ncreate a stack of blocks that can used to play these same notes\nprogrammatically. (More on that below.)\n\nYou can rearrange the selected notes in the grid and save other chunks\nas well.\n\nThe *Sort* button will reorder the pitches in the matrix from highest\nto lowest and eliminate any duplicate *Pitch* blocks.\n\nThere is also an Erase button that will clear the grid.\n\nDon't worry. You can reopen the matrix at anytime (it will remember\nits previous state) and since you can define as many chunks as you\nwant, feel free to experiment.\n\nTip: You can put a chunk inside a *Phrase maker* block to generate\nthe matrix to corresponds to that chunk.\n\nThe chunk created when you click on the matrix is a stack of\nblocks. The blocks are nested: an *Action* block contains three *Note\nvalue* blocks, each of which contains a *Pitch* block. The *Action*\nblock has a name automatically generated by the matrix, in this case,\nchunk. (You can rename the action by clicking on the name.). Each note\nhas a duration (in this case 4, which represents a quarter note). Try\nputting different numbers in and see (hear) what happens. Each note\nblock also has a pitch block (if it were a chord, there would be\nmultiple *Pitch* blocks nested inside the Note block's clamp). Each\npitch block has a pitch name (`Re`, `Mi`, and `Sol`), and a pitch\noctave; in this example, the octave is 4 for each pitch. (Try changing\nthe pitch names and the pitch octaves.)\n\nTo play the chuck, simply click on the action block (on the word\naction)",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#pitch-time"
  },
  {
   "id": "guide:Docs/guide/README.md#60.1",
   "kind": "guide",
   "title": "4.2.1 The Phrase Maker",
   "text": ". You should hear the notes play, ordered from top to bottom.",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#pitch-time"
  },
  {
   "id": "guide:Docs/guide/README.md#61.0",
   "kind": "guide",
   "title": "4.2.2 The Rhythm Block",
   "text": "#### <a name=\"THE-RHYTHM-BLOCK\">4.2.2 The Rhythm Block</a>\n\n*Rhythm* blocks are used to generate rhythm patterns in the\n*Phrase maker* block. The top argument to the *Rhythm* block\nis the number of notes. The bottom argument is the duration of the\nnote. In the top example above, three columns for quarter notes\nwould be generated in the matrix. In the middle example, one column\nfor an eighth note would be generated. In the bottom example, seven\ncolumns for 16th notes would be generated.\n\nYou can use as many *Rhythm* blocks as you'd like inside the\n*Phrase maker* block. In the above example, two *Rhythm*\nblocks are used, resulting in three quarter notes and six eighth\nnotes.\nRUN LIVE",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#THE-RHYTHM-BLOCK"
  },
  {
   "id": "guide:Docs/guide/README.md#62.0",
   "kind": "guide",
   "title": "4.2.3 Creating Tuplets",
   "text": "#### <a name=\"CREATING-TUPLETS\">4.2.3 Creating Tuplets</a>\n\nTuplets are a collection of notes that get scaled to a specific\nduration. Using tuplets makes it easy to create groups of notes that\nare not based on a power of 2.\nRUN LIVE.\n\nIn the example above, three quarter notes&mdash;defined in the *Simple\nTuplet* block&mdash;are played in the time of a single quarter\nnote. The result is three twelfth notes. (This form, which is quite\ncommon in music, is called a *triplet*. Other common tuplets include a\n*quintuplet* and a *septuplet*.)\n\nIn the example above, the three quarter notes are defined in the\n*Rhythm* block embedded in the *Tuplet* block. As with the *Simple\nTuplet* example, they are played in the time of a single quarter\nnote. The result is three twelfth notes. This more complex form allows\nfor intermixing multiple rhythms within single tuplet.\nRUN LIVE\n\nIn the example above, the two *Rhythm* blocks are embedded in the\n*Tuplet* block, resulting in a more complex rhythm.\nRUN LIVE\n\nNote: You can mix and match *Rhythm* blocks and *Tuplet* blocks when\ndefining your matrix.",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#CREATING-TUPLETS"
  },
  {
   "id": "guide:Docs/guide/README.md#64.0",
   "kind": "guide",
   "title": "4.2.5 Using Individual Notes",
   "text": "#### <a name=\"INDIVIDUAL-NOTES\">4.2.5 Using Individual Notes</a>\n\nYou can also use individual notes when defining the grid. These blocks\nwill expand into *Rhythm* blocks with the corresponding values.",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#INDIVIDUAL-NOTES"
  },
  {
   "id": "guide:Docs/guide/README.md#65.0",
   "kind": "guide",
   "title": "4.2.6 Using a Scale of Pitches",
   "text": "#### <a name=\"USING-A-SCALE\">4.2.6 Using a Scale of Pitches</a>\n\nYou can use the *Scalar step* block to generate a scale of pitches in\nthe matrix. In the example above, the pitches comprising the G major\nscale in the 4th octave are added to the grid. Note that in order to\nput the highest note on top, the first pitch is the `Sol` in `Octave\n5`. From there, we use `-1` as the argument to the *Scalar step* block\ninside the *Repeat*, working our way down to `Sol` in `Octave\n4`. Another detail to note is the use of the *Mode length* block.\nRUN LIVE",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#USING-A-SCALE"
  },
  {
   "id": "guide:Docs/guide/README.md#66.0",
   "kind": "guide",
   "title": "4.2.7 LEGO Bricks Widget",
   "text": "#### <a name=\"LEGO-BRICKS\">4.2.7 LEGO Bricks Widget</a>\n\nThe *LEGO Bricks* widget represents a groundbreaking approach to music composition that bridges the physical and digital worlds. This innovative tool transforms tangible LEGO brick constructions into dynamic musical compositions through advanced computer vision and color detection algorithms.\n\nThe widget operates by analyzing colored LEGO brick arrangements from uploaded images or live webcam feeds. Users can upload photos of their LEGO creations or use their device's camera to capture constructions in real-time. The widget features an intelligent color detection system that can adapt to different backgrounds and lighting conditions.\n\n**Key Features:**\n\n- **Multiple Input Sources**: Upload images of LEGO brick patterns or use webcam for live construction analysis\n- **Smart Background Detection**: Eye dropper tool allows selection of background color (green baseplates, white surfaces, etc.) for accurate color detection\n- **Real-time Color Analysis**: As the widget scans across the image with vertical lines, it identifies different colored bricks and maps them to musical pitches\n- **Customizable Scanning**: Adjustable scanning speed and column spacing for precise timing control\n- **Interactive Color Selection**: Live preview tooltip shows detected colors while hovering over the image\n\n**How It Works:**\n\nThe widget scans the uploaded image or webcam feed using vertical scanning lines that move from left to right. Each vertical line represents a moment in time, while the vertical position corresponds to different musical pitches. When the scanner encounters a LEGO brick that differs from the selected background color, it triggers a musical note corresponding to that color and vertical position.\n\n**Musical Output:**\n\n- **Real-time Audio Playback**: Hear your LEGO creation as music while the scanning progresses\n- **Action Block Export**: Generate Music Blocks code that can be further edited and incorporated into larger compositions\n- **Visual Feedback**: Color detection visualization shows which areas of the image are being interpreted as musical notes\n- **Downloadable Results**: Save both the generated music blocks and visual analysis for future use\n\n**Educational Value:**\n\nThe LEGO Bricks widget combines STEM learning with creative expression, teaching concepts of pattern recognition, color theory, rhythm and timing, and creative coding. It bridges physical construction with digital programming concepts, making it particularly effective for introducing younger learners to music composition while leveraging their natural affinity for construction play.\n\n**Advanced Features:**\n\n**Input Methods and Flexibility:**\n- Image upload support for various formats (JPEG, PNG, WebP)\n- Live webcam integration for real-time analysis\n- Batch processing for creating longer musical compositions\n\n**Color Detection System:**\n- Adaptive color calibration for various lighting conditions\n- Color family recognition to",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#LEGO-BRICKS"
  },
  {
   "id": "guide:Docs/guide/README.md#66.1",
   "kind": "guide",
   "title": "4.2.7 LEGO Bricks Widget",
   "text": " prevent minor shade variations\n- User-configurable tolerance settings for different environments\n\n**Scanning Technology:**\n- Precise vertical line scanning with systematic left-to-right movement\n- Height-to-pitch conversion for intuitive spatial-to-musical relationships\n- Horizontal spacing check for natural rhythmic pattern generation\n\n**Educational Applications:**\n\n**Musical Pedagogy:**\n- Pattern recognition skills through visual-spatial construction\n- Rhythm and timing concepts via spatial arrangement\n- Pitch relationships through vertical construction patterns\n- Composition techniques using systematic building approaches\n\n**Creative Development:**\n- Synesthetic learning connecting visual, spatial, and auditory perception\n- Problem-solving skills for achieving specific musical outcomes\n- Collaborative creativity in group construction projects\n\nThis widget exemplifies Music Blocks' philosophy of making music programming accessible and engaging by connecting familiar physical activities with abstract musical concepts. It serves as an ideal introduction to musical notations for a blind or a visually challenged individual. We can make it a lot more better in future and make many more activities with it LegoBlocks.",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#LEGO-BRICKS"
  },
  {
   "id": "guide:Docs/guide/README.md#67.0",
   "kind": "guide",
   "title": "4.3 Generating Rhythms",
   "text": "### <a name=\"rhythms\">4.3 Generating Rhythms</a>\n\nThe *Rhythm Maker* block is used to launch a widget similar to the\n*Phrase maker* block. The widget can be used to generate rhythmic\npatterns.\n\nThe argument to the *Rhythm Maker* block specifies the duration that\nwill be subdivided to generate a rhythmic pattern. By default, it is 1\n/ 1, e.g., a whole note.\n\nThe *Set Drum* blocks contained in the clamp of the *Rhythm Maker*\nblock indicates the number of rhythms to be defined simultaneously. By\ndefault, two rhythm \"rulers\" are defined. The embedded *Rhythm* blocks\ndefine the initial subdivision of each rhythm ruler.\n\nWhen the *Rhythm Maker* block is clicked, the *Rhythm Maker* widget is\nopened. It contains a row for each rhythm ruler. An input in the top\nrow of the widget is used to specify how many subdivisions will be\ncreated within a cell when it is clicked. By default, 2 subdivisions\nare created.\n\nAs shown in the above figure, the top rhythm ruler has been divided\ninto two half-notes and the bottom rhythm ruler has been divided into\nthree third-notes. Clicking on the *Play* button to the left of each row\nwill playback the rhythm using a drum for each beat. The *Play-all*\nbutton on the upper-left of the widget will play back all rhythms\nsimultaneously.\n\nThe rhythm can be further subdivided by clicking in individual\ncells. In the example above, two quarter-notes have been created by\nclicking on one of the half-notes.\n\nBy dragging across multiple cells, they become tied. In the example\nabove, two third-notes have been tied into one two-thirds-note.\n\nThe *Save stack* button will export rhythm stacks.\n\nThese stacks of rhythms can be used to define rhythmic patterns used\nwith the *Phrase maker* block.\n\nThe *Save drum machine* button will export *Start* stacks that will\nplay the rhythms as drum machines.\n\nAnother feature of the *Rhythm Maker* widget is the ability to tap out\na rhythm. By clicking on the *Tap* button and then clicking on a cell\ninside one of the rhythm rulers, you will be prompted (by four tones)\nto begin tapping the mouse button to divide the cell into\nsub-cells. Once the fourth tone has sounded, a progress bar will run\nfrom left to right across the screen. Each click of the mouse will\ndefine another beat within the cell. If you don't like your rhythm,\nuse the *Undo* button and try again.\nRUN LIVE",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#rhythms"
  },
  {
   "id": "guide:Docs/guide/README.md#68.0",
   "kind": "guide",
   "title": "4.4 Musical Modes",
   "text": "### <a name=\"modes\">4.4 Musical Modes</a>\n\nMusical modes are used to specify the relationship between\nintervals (or steps) in a scale. Since\nWestern music is based on 12 half-steps per octave, modes specify how\nmany half steps there are between each note in a scale.\n\nBy default, Music Blocks uses the *Major* mode, which, in the\nKey of C, maps to the white keys on a\npiano. The intervals in the *Major* mode are `2, 2, 1, 2, 2, 2,\n1`. Many other common modes are built into Music Blocks, including, of\ncourse, *Minor* mode, which uses `2, 1, 2, 2, 1, 2, 2` as its\nintervals.\n\nNote that not every mode uses 7 intervals per octave. For example, the\n*Chromatic* mode uses 11 intervals: `1, 1, 1, 1, 1, 1, 1, 1, 1,\n1, 1, 1`. The *Japanese* mode uses only 5 intervals: `1, 4,\n2, 3, 2`. What is important is that the sum of the intervals\nin an octave is 12 half-steps.\n\nThe *Mode length* block will return the number of intervals (scalar\nsteps) in the current mode.\n\nThe *Mode* widget lets you explore modes and generate custom\nmodes. You invoke the widget with the *Custom mode* block. The mode\nspecified in the *Set key* block will be the default mode when the\nwidget launches.\n\nIn the above example, the widget has been launched with *Major* mode\n(the default). Note that the notes included in the mode are indicated\nby the protruding sectors with 'X's, which are arrayed in a circular\npattern. The number of slices in the wheel matches the current EDO\nsetting (12 by default).\n\nIn 12-EDO, the intervals in the *Major* mode are `2, 2, 1, 2, 2, 2,\n1` (half-steps), so the notes are `0`, `2`, `4`, `5`, `7`, `9`,`11`,\nand `12` (one octave above `0`). Other EDOs use different step counts\nthat sum to their respective division count.\n\nThe widget controls are arranged in two areas. The left column contains:\n\n*Play*, which will play a scale using the current mode;\n\n*Clear*, which will reset all notes to blank;\n\n*Rotate counter-clockwise*, which will rotate the mode\ncounter-clockwise (See the example below);\n\n*Rotate clockwise*, which will rotate the mode clockwise (See the\nexample below);\n\n*Invert*, which will invert the mode (See the example below); and\n\n*Undo*, which will restore the mode to the previous version.\n\nThe bottom row contains:\n\n*Temperament* (hamburger icon), which opens the EDO/Temperament\ndropdown to control how the octave is divided;\n\n*Mode menu* (pie-chart icon), which will open the mode selection\npie menu;\n\n*Name field*, where you can type a name for a custom mode before\nsaving;\n\n*Save*, which will save the current mode as a custom mode and export\nan *Action* block and a *Define Mode* block to the workspace; and\n\n*Delete*, which will remove the currently loaded custom mode from\nsaved modes.\n\nThe *EDO/Temperament* dropdown lets you select how many equal\ndivisions the octave is split into. The default is `12-EDO` (standard\nWestern tuning). Selecting a different EDO (such as `5`, `17`, `19`,\nor `31`) redraws the pie wheel with that many slices. The mode wheel\nshows n",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#modes"
  },
  {
   "id": "guide:Docs/guide/README.md#68.1",
   "kind": "guide",
   "title": "4.4 Musical Modes",
   "text": "umeric indices (`0`, `1`, `2`, ...) while the note wheel uses\n`x` markers to indicate selected scale degrees.\n\nNon-EDO temperaments (*5-limit Just Intonation*, *Pythagorean\nTuning*, *1/3 Comma Meantone*, *1/4 Comma Meantone*) use ratio-based\ntuning rather than equal divisions. The pie wheel shows the closest\nscale degrees for the selected temperament.\n\nState is cached per-EDO when switching between equally-tempered\nsettings, so switching back to a previous EDO restores your previous\nnotes. Selecting a non-EDO temperament replaces the current tuning\nstate entirely. When playing under non-EDO temperaments, frequencies\nare computed from the temperament's ratios rather than\nequal-temperament formulas.\n\nIn the above example, the widget has been switched to the *1/4 Comma\nMeantone* temperament, which uses 21 pitches per octave based on\nratio-based tuning. The pie wheel now shows more slices, allowing\nfiner-grained mode construction.\n\nYou can also click on individual notes to activate or deactivate them.\n\nThe *Mode menu* button opens a two-ring pie menu for selecting\nbuilt-in modes:\n\nThe inner ring shows mode categories grouped by note count: `5`, `6`,\n`7`, `7a`, `7b`, `8`, `12`, and `custom` (your saved modes). The\nouter ring shows the modes within the selected category, with names\nlike *major*, *minor*, *Dorian*, etc. Clicking a mode applies it to\nthe wheel immediately. Use the *Play* button to hear the scale.\n\nTo save a custom mode, type a name in the *Name* field, adjust the\nnotes on the wheel, then click *Save*. Saving exports two blocks to\nthe workspace: an *Action* block containing the mode pattern and a\n*Define Mode* block that registers it. Saved custom modes appear in\nthe mode pie menu under the `custom` category in the inner ring. To\ndelete a saved custom mode, load it via the pie menu and click\n*Delete*.\n\nNote that the mode inside the *Custom mode* block is updated whenever\nthe mode is changed inside the widget.\n\nIn the above example, the *Major* mode has been rotated counter-clockwise,\ntransforming it into *Dorian*.\n\nIn the above example, the *Major* mode has been rotated\nclockwise, transforming it into *Locrian*.\n\nIn the above example, the *Major* mode has been inverted, transforming\nit into *Phrygian*.\n\nNote: The build-in modes in Music Blocks can be found in\nmusicutils.js.\n\nThe *Save* button creates an *Action* block (with the mode name) and a\n*Define Mode* block on the workspace. The *Action* block contains the\nmode pattern and can be used with the *Phrase Maker* block or any\npitch stack. The *Define Mode* block registers the custom mode so it\ncan be used with the *Set Key* block.\nRUN LIVE",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#modes"
  },
  {
   "id": "guide:Docs/guide/README.md#69.0",
   "kind": "guide",
   "title": "4.5 Meters",
   "text": "### <a name=\"meters\">4.5 Meters</a>\n\nThe *Meter Widget* block is used to explore strong and weak\nbeats. Launch the widget with the meter you want to explore. (In the\nexample, the meter is 4 beats per measure, where each beat is one\nquarter note.)\n\nInside the widget, you can click on a sector to indicate a strong\nbeat. (Clicking on the *X* will revert the beat to a weak beat.) In\nthe figure, the first and third beats are strong.\n\nThe *Play* button will play the beat, using a snare drum for strong\nbeats and a kick drum for weak beats.\n\nThe *Save* button will export *On strong beat do* blocks for each strong beat.",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#meters"
  },
  {
   "id": "guide:Docs/guide/README.md#70.0",
   "kind": "guide",
   "title": "4.6 The Pitch-Drum Matrix",
   "text": "### <a name=\"pitch-drum\">4.6 The Pitch-Drum Matrix</a>\n\nThe *Set Drum* block is used to map the enclosed pitches into drum\nsounds. Drum sounds are played in a monopitch using the specified drum\nsample. In the example above, a `kick drum` will be substituted for\neach occurrence of a `sol` `4`.\n\nAs an experience for creating mapping with the *Set Drum* block, we\nprovide the *Drum-Pitch* Matrix. You use it to map between pitches and\ndrums. The output is a stack of *Set Drum* blocks.",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#pitch-drum"
  },
  {
   "id": "guide:Docs/guide/README.md#71.0",
   "kind": "guide",
   "title": "4.7 Exploring Musical Proportions",
   "text": "### <a name=\"stairs\">4.7 Exploring Musical Proportions</a>\n\nThe *Pitch Staircase* block is used to launch a widget similar to the\n*Phrase maker*, which can be used to generate different pitches\nusing a given pitch and musical proportion.\n\nThe *Pitch* blocks contained in the clamp of the *Pitch Staircase*\nblock define the pitches to be initialized simultaneously. By default,\none pitch is defined and it have default note \"sol\" and octave \"3\".\n\nWhen *Pitch Staircase* block is clicked, the *Pitch Staircase* widget is\ninitialized. The widget contains row for every *Pitch* block contained\nin the clamp of the *Pitch Staircase* block. The input fields in the top\nrow of the widget specify the musical proportions used to create new\npitches in the staircase. The inputs correspond to the numerator and\ndenominator in the proportion respectively. By default the proportion\nis 3:2.\n\nClicking on the *Play* button to the left of each row will playback\nthe notes associated with that step in the stairs. The *Play-all*\nbutton on the upper-left of the widget will play back all the pitch\nsteps simultaneously. A second *Play-all* button to the right of the\nstair plays in increasing order of frequency first, then in \ndecreasing order of frequency as well, completing a scale.\n\nClicking the wave icon shown in the widget will subdivide the pitch\nstacks according to the musical proportions defined in the widget's\ninput fields. The *Save stack* button will export pitch stacks. For\nexample, in the above configuration, the output from pressing the\n*Save stack* button is shown below:\n\nThese stacks can be used with the *Phrase maker* block to define\nthe rows in the matrix.\nRUN LIVE",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#stairs"
  },
  {
   "id": "guide:Docs/guide/README.md#72.0",
   "kind": "guide",
   "title": "4.8 Generating Arbitrary Pitches",
   "text": "### <a name=\"slider\">4.8 Generating Arbitrary Pitches</a>\n\nThe *Pitch Slider* block is used to launch a widget that is used to\ngenerate arbitrary pitches. It differs from the *Pitch Staircase*\nwidget in that it is used to create frequencies that vary continuously\nwithin the range of a specified octave.\n\nEach *Sine* block contained within the clamp of the *Pitch Slider*\nblock defines the initial pitch for an octave.\n\nWhen the *Pitch Slider* block is clicked, the *Pitch Slider* widget is\ninitialized. The widget will have one column for each *Sine* block in\nthe clamp. Every column has a slider that can be used to move up or\ndown in frequency, continuously or in intervals of 1/12th of the\nstarting frequency. The mouse is used to move the frequency up and\ndown continuously. Buttons are used for intervals. Arrow keys can also\nbe used to move up and down, or between columns. There is a save button to export a note block, and a reset button to restore the initial starting pitch.\n\nClicking in a column will extract the corresponding *Note* blocks, for\nexample:",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#slider"
  },
  {
   "id": "guide:Docs/guide/README.md#73.0",
   "kind": "guide",
   "title": "4.9 Changing Tempo",
   "text": "### <a name=\"tempo\">4.9 Changing Tempo</a>\n\nThe *Tempo* block is used to launch a widget that enables the user to\nvisualize Tempo, defined in beats per minute (BPM). When the *Tempo* block\nis clicked, the *Tempo* widget is initialized.\n\nThe *Master Beats per Minute* block contained in the clamp of the\n*Tempo* block sets the initial tempo used by the widget. This\ndetermines the speed at which the ball in the widget moves back and\nforth. If BPM is `60`, then it will take one second for the ball to move\nacross the widget. A round-trip would take two seconds.\n\nThe top row of the widget holds the *Play/pause* button, the *Speed\nup* and *Slow down* buttons, and an input field for updating the\nTempo.\n\nYou can also update the tempo by clicking twice in spaced succession\nin the widget: the new beats per minute (BPM) is determined as the\ntime between the two clicks. For example, if there is `1/2` second\nbetween clicks, the new BPM will be set as `120`.\n\nAdditionally, you can use the *Tap Tempo* button in the widget toolbar\nto set the tempo by tapping a rhythm. Click the *Tap Tempo* button\nrepeatedly and the tempo will be calculated from the average interval\nbetween your taps. You can also press the `T` key on your keyboard as\nan alternative to clicking the button. After a brief pause in tapping,\nthe tempo is automatically applied.",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#tempo"
  },
  {
   "id": "guide:Docs/guide/README.md#74.0",
   "kind": "guide",
   "title": "4.10 Custom Timbres",
   "text": "### <a name=\"timbre\">4.10 Custom Timbres</a>\n\nWhile Music Blocks comes with many built-in instruments, it is also\npossible to create custom timbres with unique sound qualities.\n\nThe *Timbre* block can be used to launch the *Timbre* widget, which\nlets you add synthesizers, oscillators, effects, and filters to create\na custom timbre, which can be used in your Music Blocks programs.\n\nThe name of the custom timbre is defined by the argument passed to the\nblock (by default, `custom`). This name is passed to the *Set timbre*\nblock in order to use your custom timbre.\n\nThe *Timbre* widget has a number of different panels, each of which is\nused to set the parameters of the components that define your custom\ntimbre.\n\n* The *Play* button, which lets you test the sound quality of your\ncustom timbre. By default, it will play `Sol`, `Mi`, `Sol` using the\ncombination of filters you define.\n\nYou can also put notes in the *Timbre* block to use for testing your\nsound. In the example above, a scale will be used for the test.\nRUN LIVE\n\n* The *Save* button, which will save your custom timbre for use in\nyour program.\n\n* The *Synth* button, which lets you choose between an AM synth, a FM\nsynth, or a Duo synth.\n\n* The *Oscillator* button, which lets you choose between a sine wave,\nsquare wave, triangle wave, or sawtooth wave. You can also change\nthe number of partials.\n\n* The *Envelope* button, which lets you change the shape of the sound\nenvelope, with controls for attack, decay, sustain, and release.\n\n* The *Effects* button, which lets you add effects to your custom\ntimbre: tremelo, vibrato, chorus, phaser, and distortion. When an\neffect is selected, additional controls will appear in the widget.\n\n* The *Filter* button, which lets you choose between a number of\ndifferent filter types.\n\n* The *Add filter* button, which lets you add addition filters to your\ncustom timbre.\n\n* The *Undo* button.\n\nAs you add synthesizers, effects, and filters with the widget, blocks\ncorresponding to your choices are added to the *Timbre* block. This\nlets you reopen the widget to fine-tune your custom timbre.",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#timbre"
  },
  {
   "id": "guide:Docs/guide/README.md#75.0",
   "kind": "guide",
   "title": "4.11 The Music Keyboard",
   "text": "### <a name=\"keyboard\">4.11 The Music Keyboard</a>\n\nThe Music Keyboard is used to generate notes by pressing keys of a virtual\nkeyboard.\n\nWhen there are no *Pitch* blocks inside the widget clamp, a keyboard with\nall keys between C4 and G5 is created.\n\nWhen there are *Pitch* blocks inside the widget clamp, a keyboard with\nonly those pitches is created.\n\nClick on the keys to hear sounds. Click on the Play button to playback\nall of the notes played. Click on the Save button to output code (a\nseries of *Note* blocks). The Clear button is used to delete all keys\npressed previously in order to start new.\n\nThe MIDI input allows for a using a MIDI device to generate notes.\n\nThe metronome feature will generate a beat to enable candence.",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#keyboard"
  },
  {
   "id": "guide:Docs/guide/README.md#76.0",
   "kind": "guide",
   "title": "4.12 Changing Temperament",
   "text": "###  <a name=\"temperament\">4.12 Changing Temperament</a>\n\n*Tempering* is the process of altering the size of an interval by\nmaking it narrower or wider than pure. It is also possible to change\nand create different tuning systems.\n\nRUN LIVE\n\nThe *Temperament* block is used to launch a widget that enables the\nuser to visualize and edit notes within an octave.\n\nYou can select a temperament system from the pie menu which is passed\nas an argument to the block. This name is passed to the *Set\ntemperament* block in order to play the notes in selected temperament\nsystem. *Starting Pitch* is the argument of pitch block inside\ntemperament block. In the above example, starting pitch is `C4`.\n\nThe visualizer compares the active temperament (inner dots) against a\n12-EDO reference (outer ring with 12 ticks). Each pitch has a spoke to\nits nearest 12-EDO step. Color shows the deviation: green (dashed) is\nin tune (within `\u00b11` cent), orange is sharp (`+` cents), red is flat\n(`-` cents). The center shows the selected note, its deviation, and\nits frequency; otherwise it shows `<temperament> vs 12-EDO`. A legend\nbelow the circle explains the colors.\n\nClick a dot to select it and hear its pitch; the selected dot gets a\nyellow ring and its table row is highlighted. Drag a dot around the\ncircle to retune it (clamped between its neighbors). Right-click\n(or long-press) a dot or row for `Set cents` and `Reset to 12-EDO`.\nThe tonic (`Step 0`) is locked and cannot be dragged, edited, or\nremoved.\n\nTo enter an exact value, double-click a cell in the table's\n*Frequency (Hz)*, *Cents dev. from 12-EDO*, or *Ratio* column. An\ninput field opens, bounded by the neighboring pitches; press `Enter`\nto confirm or `Escape` to cancel.\n\nWhen the circle has keyboard focus, the arrow keys step through the\npitches starting from `Step 0` and play each one; `Enter` or `Space`\nreplays the last keyboard-played pitch. This is separate from the\nclick selection (yellow ring).\n\nThe table below the circle lists every pitch, highest first. Columns\nare *Pitch* (note name with `^`/`v` deviation arrows), *Step*,\n*Frequency (Hz)*, *Cents dev. from 12-EDO*, and *Ratio*. The frequency\nof any note is `Starting Pitch Frequency` x `Ratio`.\n\nThe temperament selector (menu icon next to the name) switches systems\n\u2014 for example Equal `5`, `17`, `19`, `31`-EDO, *Just Intonation*,\n*Pythagorean*, or meantone \u2014 and redraws the circle and table. Edited\nbuilt-in temperaments are marked `modified` and saved as `custom`.\n\nThe widget controls are as follows:\n\n*Play all pitches*, which plays the scale up one octave and back down;\n\n*Save*, which saves the temperament and creates a *set temperament*\nblock that tunes the notes attached to it;\n\n*Share*, which exports (`.scl`, JSON) or imports a temperament;\n\n*Add pitch after* / *Add pitch before*, which insert a new pitch\nmidway between the selected pitch and its clockwise (after) or\ncounter-clockwise (before) neighbor, or into the largest gap when\nnothing is selected;\n\n*Remove ",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#temperament"
  },
  {
   "id": "guide:Docs/guide/README.md#76.1",
   "kind": "guide",
   "title": "4.12 Changing Temperament",
   "text": "selected pitch*, which deletes the selected pitch \u2014 or the\nlast pitch when nothing is selected \u2014 except the tonic, which cannot\nbe removed;\n\n*Create new temperament*, which opens the advanced Equal, Ratio,\nArbitrary, and Octave-Space editors; and\n\n*Close*, which closes the widget.",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#temperament"
  },
  {
   "id": "guide:Docs/guide/README.md#77.0",
   "kind": "guide",
   "title": "4.13 The Oscilloscope",
   "text": "###  <a name=\"oscilloscope\">4.13 The Oscilloscope</a>\n\nMusic Blocks has an Oscilloscope Widget to visualize the music as it\nplays.\n\nA separate wave will be displayed for each mouse.\nRUN LIVE\n\nYou can pause the live waveform for detailed visual analysis by clicking the **Pause** button in the widget toolbar (or by pressing `Space` when the widget is active). While paused, you can use the **Zoom In** and **Zoom Out** buttons to inspect the waveform. Click the **Resume** button (or press `Space` again) to resume live monitoring.",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#oscilloscope"
  },
  {
   "id": "guide:Docs/guide/README.md#78.0",
   "kind": "guide",
   "title": "4.14 The Sampler",
   "text": "###  <a name=\"sampler\">4.14 The Sampler</a>\n\n \nYou can import sound samples (.WAV files) and use them with the *Set\nInstrument\" block. The *Sampler* widget lets you set the center pitch\nof your sample so that it can be tuned.\n\nThe pitch selector displays both the note name (such as A4) and its corresponding frequency in Hertz (Hz). This helps you understand the mathematical relationship between musical notes and sound frequencies - each octave represents a doubling of frequency (e.g., A4 is 440 Hz while A5 is 880 Hz).",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#sampler"
  },
  {
   "id": "guide:Docs/guide/README.md#79.0",
@@ -3875,42 +3875,42 @@
   "kind": "guide",
   "title": "4.15 Arpeggio",
   "text": "###  <a name=\"arpeggio\">4.15 Arpeggio</a>\n\nYou can design custom sequences to use with the *Arpeggio* block using\nthe *Arpeggio* widget. The widget lets you \"paint\" intervals that are\nthen saved to a \"custom\" chord, which can be used with the *Arpeggio*\nblock.\n\nThe numeric argument to the widget block, ```12``` in the figure\nabove, designates the number of columns. The widget always provides a\nrange of half-steps (one octave in the default a 12-step\nequal-temperament tuning). (If you are in\na temperament with more notes per ocatve, the grid will expand.) The\nrows that represent notes in the current mode are highlighted.\n\nThe horizonal axis is time and the verical axis is half-step offsets\nfrom the base note.\n\nThe toolbar on the left includes buttons to play the sequence, save the pattern to a custom chord block, clear the grid, and move (shift) the active note pattern up or down by an octave.\n\nThe sequence in the pattern above is ```do mi sol do do mi do sol mi\ndo do sol```.\n\nRUN LIVE",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#arpeggio"
  },
  {
   "id": "guide:Docs/guide/README.md#81.0",
   "kind": "guide",
   "title": "5. Beyond Music Blocks",
   "text": "## <a name=\"BEYOND-MUSIC-BLOCKS\">5. Beyond Music Blocks</a>\n\nPrevious Section (4. Widgets) | Back to Table of Contents | Next Section (6. Appendix)\n\nMusic Blocks is a waypoint, not a destination. One of the goals is to\npoint the learner towards other powerful tools.",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#BEYOND-MUSIC-BLOCKS"
  },
  {
   "id": "guide:Docs/guide/README.md#82.0",
   "kind": "guide",
   "title": "5.1 Lilypond",
   "text": "## <a name=\"LILYPOND\">5.1 Lilypond</a>\n\nOne such tool is Lilypond, a music engraving program.\n\nThe *Save as Lilypond* option from the Save menu will transcribe your\ncomposition (Only available in Advanced Mode).\n\nNote that if you use a *Print* block inside of a note, Lilypond will\ncreate a \"markup\" or annotation for that note. It is a simple way to\nadd lyrics to your score.\n\n```\n\\version \"2.18.2\"\n\nmouse = {\nc'8 c'8 c'8 c'8 c'4 c'4 g'8 g'8 g'8 g'8 g'4 g'4 a'8 a'8 a'8 a'8 a'4\na'4 g'8 g'8 g'8 g'8 g'4 g'4 f'8 f'8 f'8 f'8 f'4 f'4 e'8 e'8 e'8 e'8\ne'4 e'4 d'8 d'8 d'8 d'8 d'4 d'4 c'8 c'8 c'8 c'8 c'4 c'4\n}\n\n\\score {\n<<\n\\new Staff = \"treble\" {\n\\clef \"treble\"\n\\set Staff.instrumentName = #\"mouse\" \\mouse\n}\n>>\n\\layout { }\n}\n```\n\nRUN LIVE",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#LILYPOND"
  },
  {
   "id": "guide:Docs/guide/README.md#83.0",
   "kind": "guide",
   "title": "5.1.1 Recording Notation from a Program",
   "text": "### <a name=\"RECORD-NOTATION\">5.1.1 Recording Notation from a Program</a>\n\nThe *Save as Lilypond* option from the Save menu works for a program\nthat plays the same music every time. For an interactive program, such\nas a game, use the *Record notation* block to record the music as it is\nplayed. In the example above, each note's pitch follows the cursor, so\nwhat is recorded and saved to `song.ly` is what you played.\n\nThe *Save as Lilypond*, *Save as ABC* and *Save as MusicXML* blocks\nsave what has been recorded so far, under the file name in the block.\nA program can save more than once, for example at the end of each\nlevel. Each mouse records its own part, and every run starts a new\nrecording. The *Save as SVG* block saves the mouse artwork. These\nblocks are on the *Extras* palette (Only available in Advanced Mode).",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#RECORD-NOTATION"
  },
  {
   "id": "guide:Docs/guide/README.md#84.0",
   "kind": "guide",
   "title": "5.2 Other Exports",
   "text": "## <a name=\"EXPORTS\">5.2 Other Exports</a>\n\nIn addition to Lilypond, there are several other export formats\nsupported, including ABC, MusicXML, WAV, SVG, and PNG.\n\n**ABC** notation is a shorthand form of musical notation. In basic\nform it uses the letters A through G, letter notation, to represent\nthe given notes, with other elements used to place added value on\nthese \u2013 sharp, flat, the length of the note, key, ornamentation (See\nhttps://en.wikipedia.org/wiki/ABC_notation).\n\n**MusicXML** is an XML-based file format for representing Western\nmusical notation. The format is open, fully documented, and can be\nfreely used under the W3C Community Final Specification Agreement\n(See https://en.wikipedia.org/wiki/MusicXML).\n\n**WAV** (Waveform Audio File Format) is an audio file format standard,\ndeveloped by IBM and Microsoft, for storing an audio bitstream on\nPCs (See https://en.wikipedia.org/wiki/WAV).\n\n**PNG** (Portable Network Graphics) is a raster-graphics file format\nthat supports lossless data compression (See\nhttps://en.wikipedia.org/wiki/Portable_Network_Graphics). You can\nsave your artwork as PNG.\n\n**SVG** (Scalable Vector Graphics) is an Extensible Markup Language\n(XML)-based vector image format for two-dimensional graphics with\nsupport for interactivity and animation (See\nhttps://en.wikipedia.org/wiki/Scalable_Vector_Graphics). You can\nalso save your artwork as SVG.\n\nNote that artwork saved as PNG or SVG can subsequently be imported\ninto Music Blocks to be used with either the *Show* or *Avatar*\nblocks.\n\n**MIDI** (Musical Instrument Digital Interface) is a technical standard\nfor communicating musical performance data between electronic instruments,\ncomputers, and other devices. It does not store actual sound but encodes\nnote, pitch, velocity, and instrument information, making it widely used\nfor digital music composition and playback (See <https://en.wikipedia.org/wiki/MIDI>).\nExported MIDI files can also be imported, allowing seamless editing and\nreuse of musical data.\n\n**Help artwork**\n\nNote for translators: The artwork used by the help widget (and used in\nthis README file) can be created by typing *Alt-H* into Music\nBlocks. Artwork for each block will be generated and saved by the\nbrowser.",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#EXPORTS"
  },
  {
   "id": "guide:Docs/guide/README.md#85.0",
   "kind": "guide",
   "title": "5.3 The JavaScript Editor",
   "text": "## <a name=\"JAVASCRIPT\">5.3 The JavaScript Editor</a>\n\nThere are practical limits to the size and complexity of Music Blocks\nprograms. At some point we expect Music Blocks programmers to move on\nto text-based programming languages. To facilitate this transition,\nthere is a JavaScript widget that will convert your Music Blocks\nprogram into JavaScript.\n\nThe JavaScript code is written and viewed on the **JavaScript Editor**\nwidget which can be opened by pressing on the \"*Toggle JavaScript\nEditor*\" (`<>`) button in the auxilliary menu.",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#JAVASCRIPT"
  },
  {
   "id": "guide:Docs/guide/README.md#86.0",
@@ -3924,14 +3924,14 @@
   "kind": "guide",
   "title": "6. Appendix",
   "text": "## <a name=\"APPENDIX\">6. Appendix</a>\n\nPrevious Section (5. Beyond Music Blocks) | Back to Table of Contents",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#APPENDIX"
  },
  {
   "id": "guide:Docs/guide/README.md#88.0",
   "kind": "guide",
   "title": "6.1 Beginner Palettes",
   "text": "### <a name=\"BEGINNER_PALETTES\">6.1 Beginner Palettes</a>\n\nLooking for a block? The tables below (one for beginner mode and one for advanced mode) list the blocks by the palette where they are found.",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#BEGINNER_PALETTES"
  },
  {
   "id": "guide:Docs/guide/README.md#89.0",
@@ -3945,14 +3945,14 @@
   "kind": "guide",
   "title": "6.2 Advanced Palettes",
   "text": "### <a name=\"ADVANCED_PALETTES\">6.2 Advanced Palettes</a>\n\n| Music | | | Programming | | | Graphics | |\n| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |\n| _Palette_ | _Blocks_ | | _Palette_ | _Blocks_ | | _Palette_ | _Blocks_ |\n| **Rhythm** | note value sol4 | | **Flow** | repeat | | **Graphics** | forward |\n| | note value G4 | | | forever | | | back |\n| | note value +1 | | | if then | | | left |\n| | note value 5 4 | | | if then else | | | right |\n| | note value 7 | | | while | | | set xy |\n| | note value 392 hertz | | | until | | | set heading |\n| | dot | | | wait for | | | arc |\n| | multiplicity note value | | | stop | | | bezier |\n| | skipnotes | | | switch | | | control point 1 |\n| | swings | | | case | | | control point 2 |\n| | milliseconds | | | default | | | clear |\n| **Meter** | pickup | | | duplicate | | | scroll xy |\n| | on strong beat | | | backward | | | wrap |\n| | on weak beat do | | **Action** | action | | | x |\n| | no clock | | | start | | | y |\n| | whole notes played | | | start drum | | | heading |\n| | note counter | | | broadcast | | **Pen** | set color |\n| | measure count | | | on event do | | | set grey |\n| | beat factor | | | do | | | set shade |\n| | current meter | | | arg1 | | | set hue |\n| **Pitch** | scale degree | | | arg | | | set translucency |\n| | sharp flat | | | calculate | | | set pen size |\n| | accidental | | | do | | | pen down |\n| | unison | | | calculate | | | pen up |\n| | second | | | do | | | fill |\n| | third | | | action | | | hollow line |\n| | sixth | | | calculate | | | background |\n| | seventh | | | return to URL | | | set font |\n| | down third | | | return | | | pen size |\n| | down sixth | | **Boxes** | store in box1 | | | color |\n| | octave | | | box1 | | | shade |\n| | semi-tone transpose | | | store in box2 | | | grey |\n| | register | | | box2 | | | black |\n| | invert | | | store in | | | white |\n| | sol | | | store in box | | | red |\n| | G | | | box | | | orange |\n| | sargam | | | box | | | yellow |\n| | accidental | | | add | | | green |\n| | number of octave | | | add 1 to | | | blue |\n| | number of pitch | | **Number** | number | | | purple |\n| | set pitch number offset | | | random | | **Media** | text |\n| | MIDI | | | one of this or that | | | show |\n| **Intervals** | set key | | | + | | | avatar |\n| | current key | | | - | | | note to frequency |\n| | current mode | | | - | | | hertz |\n| | mode length | | | x | | | stop media |\n| | movable Do | | | / | | | open file |\n| | define mode | | | abs | | | height |\n| | scalar interval (+/-) | | | sqrt | | | width |\n| | semi tone interval (+/-) | | | ^ | | | bottom (screen) |\n| | major 3 | | | mod | | | top (screen) |\n| | scalar interval measure | | | int | | | left (screen) |\n| | semi-tone interval measure | | **Boolean** | true | | | right (screen) |\n| | interval name | | | = | | **Sensors** | keyboard |\n| | doubly | | | < | | | to ASCII |\n| | set temperament | | | > | | | mouse bottom |\n| **Tone** | set instrument | | | or | | | cursor ",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#ADVANCED_PALETTES"
  },
  {
   "id": "guide:Docs/guide/README.md#90.1",
   "kind": "guide",
   "title": "6.2 Advanced Palettes",
   "text": "x |\n| | voice name | | | and | | | cursor y |\n| | audio sample | | | not | | | time |\n| | vibrato | | **Heap** | push | | | pixel color |\n| | chorus | | | pop | | | red |\n| | phaser | | | set heap | | | green |\n| | tremolo | | | index heap | | | blue |\n| | distortion | | | reverse heap | | | click |\n| | harmonic | | | empty heap | | | loudness |\n| | weighted partials | | | heap empty? | | **Ensemble** | set name |\n| | partial | | | heap length | | | mouse name |\n| | FM synth | | | show heap | | | new mouse |\n| | AM synth | | **Dictionary** | get value | | | found mouse |\n| | duo synth | | | set value | | | mouse sync |\n| **Ornament** | staccato | | | get value by name | | | mouse note value |\n| | slur | | | set value by name | | | mouse pitch number |\n| | neighbor (+/-) | | | dictionary | | | mouse notes played |\n| | neighbor (+/-) | | **Extras** | print | | | mouse x |\n| **Volume** | crescendo | | | comment | | | mouse y |\n| | decrescendo | | | wait | | | set mouse |\n| | set relative volume | | | open project | | | mouse heading |\n| | set master volume | | | hide blocks | | | mouse color |\n| | set synth volume | | | show blocks | | | start mouse |\n| | set drum volume | | | no background | | | stop mouse |\n| | fff | | **Program** | set heap | | | mouse index heap |\n| | ff | | | load heap |\n| | f | | | save heap |\n| | mf | | | set dictionary |\n| | mp | | | load dictionary |\n| | p | | | save heap to App |\n| | pp | | | load heap from App |\n| | ppp | | | open palette |\n| | master volume | | | open project |\n| **Drum** | drum | | | make block |\n| | sound effect | | | connect blocks |\n| | set drum | | | run blocks |\n| | map pitch to drum | | | move block |\n| | snare drum | | | delete block |\n| | kick drum |\n| | floor tom |\n| | cup drum |\n| | darbuka drum |\n| | hi hat |\n| | triangle drum |\n| | finger cymbals |\n| | ride bell |\n| | cow bell |\n| | crash |\n| | slap |\n| | clap |\n| | clang |\n| | chime |\n| | bubbles |\n| | bottle |\n| | dog |\n| | cricket |\n| | cat |\n| | duck |\n| | noise |\n| | effect |\n| | drum |\n| | noisename |\n| | tom tom |\n| **Widget** | status |\n| | phrase maker |\n| | C major scale |\n| | G major scale |\n| | rhythm maker |\n| | pitch staircase |\n| | music keyboard |\n| | chromatic keyboard |\n| | pitch slider |\n| | pitch-drum maker |\n| | audio sampler |\n| | tempo |\n| | meter |\n| | timbre |\n| | temperament |\n| | rhythm |\n| | simple tuplet |\n| | triplet |\n| | quintuplet |\n| | septuplet |\n| | tuplet |\n| | whole note |\n| | half note |\n| | quarter note |\n| | eighth note |\n| | 1/16 note |\n| | 1/32 note | \n| | 1/64 note |\n| | custom mode |\n\nBack to Table of Contents",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/Docs/guide/README.md#ADVANCED_PALETTES"
  },
  {
   "id": "guide:Docs/documentation/README.md#1.0",
@@ -4687,7 +4687,7 @@
   "kind": "guide",
   "title": "LEGO Bricks Widget",
   "text": "## <a name=\"LEGO_BRICKS_WIDGET\"></a>LEGO Bricks Widget\n\nThe LEGO Bricks Widget is an innovative musical tool that combines visual image scanning with musical phrase creation. It allows users to upload images or use a webcam to scan visual content and convert color patterns into musical sequences. This widget represents a breakthrough in accessible music education, enabling users to create music through visual interaction.",
-  "source": "https://github.com/sugarlabs/musicblocks/blob/master/lego-block-widget-README.md"
+  "source": "https://github.com/sugarlabs/musicblocks/blob/master/lego-block-widget-README.md#LEGO_BRICKS_WIDGET"
  },
  {
   "id": "guide:lego-block-widget-README.md#2.0",

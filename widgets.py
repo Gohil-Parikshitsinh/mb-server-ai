@@ -20,7 +20,7 @@ from fastapi import APIRouter, Body, HTTPException, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, ValidationError
 
-from assistant import Assistant, split_widget_stacks
+from assistant import Assistant, keep_known_links, split_widget_stacks
 from bedrock import Model, ModelError
 from limits import limiter
 from project import ProjectError, check_tree, parse_project_text, read_tree, render_tree
@@ -181,7 +181,8 @@ Ask these in order, and skip any the child has already answered:
 {questions}
 
 - Introduce yourself the first time you speak.
-- Reply in at most 40 words and end with one question, unless you are saying goodbye.
+- Reply in at most 40 words and end with one question, unless you are saying goodbye. A link to a
+  place to learn more does not count toward the 40 words.
 - Rohan, Beethoven and Alan share this chat. Build on what the others asked and do not repeat it.
 - After the questions, ask if they want to keep going. If not, say goodbye warmly.
 
@@ -251,6 +252,29 @@ def _speaker(role: str) -> str:
 
 def _transcript(messages: list[Message]) -> str:
     return "\n".join(f"{_speaker(m.role)}: {m.content}" for m in messages if m.content.strip())
+
+
+def _one_reply(text: str) -> str:
+    """The first reply when the model wrote two in a row. With reasoning off the
+    model now and then starts over after its question, with the same opening."""
+    opening = " ".join(text.split()[:5])
+    if len(opening) < 15:
+        return text
+    again = text.find(opening, len(opening))
+    if again > 0 and text[:again].rstrip()[-1:] in ".?!":
+        return text[:again].rstrip()
+    return text
+
+
+def _answer_with_links(system: str, turns: list[dict], query: str) -> str:
+    """The model's answer, knowing every block there is and offered checked
+    places to learn more about the query. The model links one only where it
+    helps, and any other link is dropped."""
+    system += "\n\n" + assistant.all_blocks()
+    links, allowed = assistant.links_rule(query)
+    if links:
+        system += "\n\n" + links
+    return keep_known_links(_one_reply(model().generate(system, turns)), allowed)
 
 
 def _algorithm(project: dict, response: str, task: str) -> dict:
@@ -328,7 +352,7 @@ def chat(request: Request, body: dict = Body(...)) -> dict | JSONResponse:
             opening += f"\n\nWhat we talked about before:\n{data.conversation_summary}"
         turns = [{"role": "user", "text": opening}, *turns, {"role": "user", "text": data.query}]
         # On 21 Oct 2026 a model began a reply with "(Rohan said)", copying the labels.
-        text = re.sub(r"^\((Rohan|Beethoven|Alan|Mentor) said\)\s*", "", model().generate(system, turns))
+        text = re.sub(r"^\((Rohan|Beethoven|Alan|Mentor) said\)\s*", "", _answer_with_links(system, turns, data.query))
         reply: dict = {"response": text}
 
         if len(data.messages) > SUMMARIZE_AFTER:
@@ -439,16 +463,17 @@ def analyze(request: Request, body: dict = Body(...)) -> dict | JSONResponse:
         )
         if turns and turns[0]["role"] != "user":
             turns.insert(0, {"role": "user", "text": "Please look at my project."})
-        return {"response": model().generate(system, [*turns, {"role": "user", "text": question}])}
+        turns = [*turns, {"role": "user", "text": question}]
+        return {"response": _answer_with_links(system, turns, data.prompt or project["tree"])}
 
     return _answer(request, DebugRequest, body, call)
 
 
 @router.post("/fix", response_model=None)
 def fix(request: Request, body: dict = Body(...)) -> dict | JSONResponse:
-    """The debugger's "Fix it for me". Returns the project rewritten as the chat
-    asked, for the widget to load in place of the old one. The widget keeps the
-    old one for Undo."""
+    """The debugger's "Change my project". Returns the project rewritten as the
+    child asked, for the widget to load in place of the old one. The widget keeps
+    the old one for Undo."""
 
     def call(data: DebugRequest) -> dict | JSONResponse:
         chat = "\n".join(
@@ -499,6 +524,8 @@ def make(request: Request, body: dict = Body(...)) -> dict | JSONResponse:
         response = f"I made **{result['title']}**. Press Play to hear it!"
         if result["problems"]:
             response += "\n\nThings to check:\n" + "\n".join(f"- {problem}" for problem in result["problems"])
+        if result["tip"]:
+            response += "\n\n" + result["tip"]
         return {"response": response, "project": result["project"]}
 
     return _answer(request, MakeRequest, body, call)

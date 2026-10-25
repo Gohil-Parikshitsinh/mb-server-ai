@@ -90,7 +90,12 @@ def guide_documents(checkout: Path) -> list[Document]:
         for index, section in enumerate(section.strip() for section in sections):
             if len(section) < 80:
                 continue
-            title = re.sub(r"<[^>]+>", "", section.splitlines()[0]).lstrip("#").strip()
+            heading = section.splitlines()[0]
+            title = re.sub(r"<[^>]+>", "", heading).lstrip("#").strip()
+            # The guide names its sections with <a name="PITCH">, so a link can go
+            # straight to the section.
+            anchor = re.search(r'<a name="#?([^"]+)"', heading)
+            source = GITHUB + relative + (f"#{anchor.group(1)}" if anchor else "")
             for part, start in enumerate(range(0, len(section), SECTION_LIMIT)):
                 documents.append(
                     Document(
@@ -98,7 +103,7 @@ def guide_documents(checkout: Path) -> list[Document]:
                         kind="guide",
                         title=title,
                         text=section[start : start + SECTION_LIMIT],
-                        source=GITHUB + relative,
+                        source=source,
                     )
                 )
     return documents

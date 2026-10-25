@@ -14,7 +14,7 @@ BEDROCK_URL = "https://bedrock-runtime.us-east-1.amazonaws.com/openai/v1"
 MODEL = "us.openai.gpt-6-luna"
 # Room for a long project and the reasoning before it.
 MAX_ANSWER_TOKENS = 16000
-# Both widgets give up after 30 seconds, and "Fix it for me" waits longer.
+# Both widgets give up after 30 seconds, and "Change my project" waits longer.
 TIMEOUT_SECONDS = 50.0
 
 

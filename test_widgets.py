@@ -270,7 +270,7 @@ def bedrock_payload(model: str, think: bool, monkeypatch) -> dict:
 
 
 def test_bedrock_gets_the_parameters_each_model_accepts(monkeypatch) -> None:
-    # Bedrock answers 400 to GPT-6 models for max_tokens, and for a temperature while they reason.
+    # Some models answer 400 to max_tokens, and to a temperature while they reason.
     quick = bedrock_payload("us.openai.gpt-6-luna", False, monkeypatch)
     assert "max_completion_tokens" in quick and "max_tokens" not in quick
     assert quick["temperature"] == 0.4 and quick["reasoning_effort"] == "none"
@@ -284,3 +284,45 @@ def test_no_key_is_an_error_not_a_silent_fallback(monkeypatch) -> None:
     monkeypatch.delenv("BEDROCK_API_KEY", raising=False)
     with pytest.raises(ModelError):
         Model()
+
+
+def test_link_choices_are_the_childrens_guide_an_example_and_places_outside() -> None:
+    urls = [url for _title, url in widgets.assistant.link_choices("how do I add drums to my beat")]
+    assert urls[0].endswith("Docs/guide/README.md#DRUMS")
+    assert urls[1].startswith("https://musicblocks.sugarlabs.org/examples/")
+    assert "https://learningmusic.ableton.com/make-beats/make-beats.html" in urls
+    # Developer notes are not for children, even when their words match.
+    star = widgets.assistant.link_choices("how do I draw a star")
+    assert not any("lego-block-widget" in url for _title, url in star)
+    assert widgets.assistant.link_choices("zzzz") == []
+
+
+def test_answers_may_link_only_the_places_offered(monkeypatch) -> None:
+    offered = "https://learningmusic.ableton.com/make-beats/make-beats.html"
+    model = FakeModel(text=f"Try [this]({offered}) or [that](https://made.up/page).")
+    monkeypatch.setattr(widgets, "_model", model)
+    reply = post("/analyze", {"code": PROJECT, "prompt": "how do I add drums to my beat", "history": []})
+    assert reply.json()["response"] == f"Try [this]({offered}) or that."
+    system = model.calls[0][0]
+    assert offered in system and "leave links out" in system
+    assert "Every block in Music Blocks, by palette:" in system
+
+
+def test_a_reply_written_twice_comes_back_once(monkeypatch) -> None:
+    first = "I'm Beethoven, and I'm glad to help. Try a rest. What did you make?"
+    second = "I'm Beethoven, and I'm glad to help. Try mixing drums. What did you make?"
+    monkeypatch.setattr(widgets, "_model", FakeModel(text=first + second))
+    reply = post("/chat", {"query": "how do I make my drums groovier?", "messages": [], "mentor": "music", "algorithm": ""})
+    assert reply.json()["response"] == first
+    # A reply that says its opening words again in the middle is left alone.
+    assert widgets._one_reply("Play it loud. Then play it soft. Play it loud again.") == (
+        "Play it loud. Then play it soft. Play it loud again."
+    )
+
+
+def test_reflection_mentors_are_offered_links_too(monkeypatch) -> None:
+    model = FakeModel(text="Beethoven wrote many [symphonies](https://made.up/beethoven).")
+    monkeypatch.setattr(widgets, "_model", model)
+    reply = post("/chat", {"query": "how did Beethoven compose", "messages": [], "mentor": "music", "algorithm": ""})
+    assert reply.json()["response"] == "Beethoven wrote many symphonies."
+    assert "https://www.classicsforkids.com/composers/" in model.calls[0][0]

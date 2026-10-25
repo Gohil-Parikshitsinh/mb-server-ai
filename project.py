@@ -18,12 +18,14 @@ import html
 import json
 import re
 from dataclasses import dataclass
+from fractions import Fraction
 from pathlib import Path
 
 DATA_DIR = Path(__file__).parent / "data"
 
 # Blocks that only shape the layout. The reader skips them and the builder adds
-# "hidden" back after every note, as Music Blocks itself saves it.
+# them back as Music Blocks itself makes a note: "hidden" after every note, and
+# "vspace" first inside a note whose value is a fraction or another tall block.
 LAYOUT_BLOCKS = {"vspace", "hidden"}
 # Case blocks stack inside a switch through their own caseout and casein docks.
 FLOW_TOP_DOCKS = {"out", "unavailable", "caseout", "vspaceout"}
@@ -47,6 +49,8 @@ class BlockSpec:
     help: str
     beginner: bool
     flow_type: str | None
+    # Hidden or deprecated blocks are in no palette, so a child cannot find them.
+    usable: bool = True
 
     @property
     def is_flow(self) -> bool:
@@ -90,6 +94,7 @@ def load_specs(path: Path = DATA_DIR / "blocks.json") -> dict[str, BlockSpec]:
             help=record["help"],
             beginner=record["beginner"],
             flow_type=record["flowType"],
+            usable=not (record.get("hidden") or record.get("deprecated")),
         )
         for record in records
     }
@@ -431,6 +436,13 @@ def check_tree(stacks: list[list[dict]], specs: dict[str, BlockSpec]) -> list[st
                 name = _action_name(node)
                 if name is not None:
                     called.add(name)
+            if node["block"] in ("nameddo", "nameddoArg", "namedcalc", "namedcalcArg"):
+                if node.get("value") is not None:
+                    called.add(str(node["value"]))
+            if node["block"] == "listen" and len(node.get("args", [])) > 1:
+                arg = node["args"][1]
+                if isinstance(arg, dict) and isinstance(arg.get("value"), str):
+                    called.add(arg["value"])
             if node["block"] == "newnote":
                 inside = {child["block"] for clamp in node.get("clamps", []) for child in _walk(clamp)}
                 if not inside & PITCH_BLOCKS:
@@ -445,6 +457,76 @@ def check_tree(stacks: list[list[dict]], specs: dict[str, BlockSpec]) -> list[st
     for name in sorted(n for n in defined - called if n is not None):
         problems.append(f'The action "{name}" is defined but never used.')
     return problems
+
+
+def _fraction(value):
+    """A note value of 0.25 as the 1/4 children read, since every note in Music
+    Blocks' examples is written as a fraction."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or value <= 0:
+        return value
+    fraction = Fraction(value).limit_denominator(64)
+    if abs(float(fraction) - value) > 1e-9:
+        return value
+    return {"block": "divide", "args": [fraction.numerator, fraction.denominator]}
+
+
+def _text(value) -> str | None:
+    """The string in a plain string or a text block, else None."""
+    if isinstance(value, str):
+        return value
+    if isinstance(value, dict) and value.get("block") == "text" and isinstance(value.get("value"), str):
+        return value["value"]
+    return None
+
+
+# Blocks Music Blocks names from inside, not through a slot. A model often
+# writes the name as an argument, which loads as a block with no name.
+NAMED_BLOCKS = {"namedbox", "storein2", "nameddo"}
+# Slots that have their own picker block, which a child can change from a menu.
+PICKERS = {"settimbre": "voicename", "playdrum": "drumname"}
+
+
+def _tidy(node):
+    """One block as Music Blocks' own projects write it, the way a teacher would
+    build it by hand."""
+    if not isinstance(node, dict) or "block" not in node:
+        return node
+    node = dict(node)
+    args = [_tidy(arg) for arg in node.get("args", [])]
+    name = node["block"]
+    if name == "do" and len(args) == 1 and _text(args[0]) is not None:
+        # The action block from the palette, which the examples use for 1,053
+        # calls against 10 projects with "do".
+        node, name, args = {"block": "nameddo", "value": _text(args[0])}, "nameddo", []
+    elif name == "storein" and len(args) == 2 and _text(args[0]) is not None:
+        node, name, args = {"block": "storein2", "value": _text(args[0])}, "storein2", args[1:]
+    elif name in NAMED_BLOCKS and "value" not in node and args and _text(args[0]) is not None:
+        node["value"], args = _text(args[0]), args[1:]
+    if name in PICKERS and args and _text(args[0]) is not None:
+        args[0] = {"block": PICKERS[name], "value": _text(args[0])}
+    # A click is "click" and the mouse's id, which only the click block knows.
+    if name == "listen" and args and _text(args[0]) == "click":
+        args[0] = {"block": "myclick"}
+    if name == "newnote" and args:
+        args[0] = _fraction(args[0])
+    # A beat value of 4 means a quarter note to a musician, but 4 whole notes to Music Blocks.
+    if name == "setmasterbpm2" and len(args) > 1:
+        beat = args[1]
+        if isinstance(beat, int) and not isinstance(beat, bool) and beat > 1:
+            beat = 1 / beat
+        args[1] = _fraction(beat)
+    if args:
+        node["args"] = args
+    else:
+        node.pop("args", None)
+    if node.get("clamps"):
+        node["clamps"] = [tidy_tree(clamp) for clamp in node["clamps"]]
+    return node
+
+
+def tidy_tree(statements: list) -> list:
+    """Fix the shapes models get wrong, in a tree from a model, before building."""
+    return [_tidy(statement) for statement in statements] if isinstance(statements, list) else statements
 
 
 class _Builder:
@@ -518,7 +600,16 @@ class _Builder:
                     continue
                 child = self.value(arg, block_id, x + 100, y + 32 * index)
                 self.blocks[block_id][4][1 + index] = child
+            # A value such as 1/4 is two rows tall, and without "vspace" the first block
+            # inside the note sits beside its lower row. A plain number is one row.
+            tall_value = bool(args) and isinstance(args[0], dict) and bool(args[0].get("args"))
             for index, clamp in enumerate(clamps):
+                if name == "newnote" and tall_value:
+                    spacer = self.add("vspace", None, x + 20, y + 42, 2)
+                    self.blocks[spacer][4][0] = block_id
+                    self.blocks[spacer][4][1] = self.stack(clamp, spacer, x + 20, y + 84)
+                    self.blocks[block_id][4][1 + arg_slots + index] = spacer
+                    continue
                 child = self.stack(clamp, block_id, x + 20, y + 42)
                 self.blocks[block_id][4][1 + arg_slots + index] = child
             y += 42 * (1 + sum(len(clamp) for clamp in clamps))
