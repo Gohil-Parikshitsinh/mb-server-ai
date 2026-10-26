@@ -496,6 +496,8 @@ def _text(value) -> str | None:
 NAMED_BLOCKS = {"namedbox", "storein2", "nameddo"}
 # Slots that have their own picker block, which a child can change from a menu.
 PICKERS = {"settimbre": "voicename", "playdrum": "drumname"}
+# Blocks whose second slot is a beat's note value: master tempo, tempo and meter.
+BEAT_VALUE_BLOCKS = {"setmasterbpm2", "setbpm3", "meter"}
 
 
 def _tidy(node):
@@ -521,8 +523,9 @@ def _tidy(node):
         args[0] = {"block": "myclick"}
     if name == "newnote" and args:
         args[0] = _fraction(args[0])
-    # A beat value of 4 means a quarter note to a musician, but 4 whole notes to Music Blocks.
-    if name == "setmasterbpm2" and len(args) > 1:
+    # A beat value of 4 means a quarter note to a musician, but 4 whole notes to
+    # Music Blocks. Models write 4/4 time as meter 4 and 4 the same way.
+    if name in BEAT_VALUE_BLOCKS and len(args) > 1:
         beat = args[1]
         if isinstance(beat, int) and not isinstance(beat, bool) and beat > 1:
             beat = 1 / beat

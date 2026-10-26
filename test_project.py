@@ -154,10 +154,16 @@ def test_tidy_writes_note_values_as_fractions(value: float, expected: list[int])
     assert built["args"] == [{"block": "divide", "args": expected}]
 
 
+@pytest.mark.parametrize("block", ["setmasterbpm2", "setbpm3", "meter"])
 @pytest.mark.parametrize("beat", [4, 0.25, {"block": "divide", "args": [1, 4]}])
-def test_tidy_reads_a_beat_value_of_4_as_a_quarter_note(beat) -> None:
-    [tempo] = tidy_tree([{"block": "setmasterbpm2", "args": [60, beat]}])
-    assert tempo["args"] == [60, {"block": "divide", "args": [1, 4]}]
+def test_tidy_reads_a_beat_value_of_4_as_a_quarter_note(block, beat) -> None:
+    [tidied] = tidy_tree([{"block": block, "args": [4, beat]}])
+    assert tidied["args"] == [4, {"block": "divide", "args": [1, 4]}]
+
+
+def test_tidy_reads_6_8_time_as_six_eighth_notes() -> None:
+    [meter] = tidy_tree([{"block": "meter", "args": [6, 8]}])
+    assert meter["args"] == [6, {"block": "divide", "args": [1, 8]}]
 
 
 def test_tidy_fixes_what_models_get_wrong() -> None:
