@@ -88,9 +88,7 @@ npm run serve
 ```
 
 Nothing in Music Blocks needs changing. When the page is on `127.0.0.1` or `localhost`, the widgets
-send their requests to port 8000 on the same computer. The debugger's Edit project tab is new in
-sugarlabs/musicblocks#9802, so until that is merged, run `git fetch origin pull/9802/head:ai-widgets`
-and `git checkout ai-widgets` before `npm run serve` to try it.
+send their requests to port 8000 on the same computer. 
 
 Then in the browser:
 
