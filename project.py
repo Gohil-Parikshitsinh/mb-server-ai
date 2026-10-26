@@ -138,13 +138,25 @@ class _Reader:
     def name(self, block_id) -> str:
         return _name_and_props(self.by_id[block_id])[0]
 
+    def connections(self, block_id, spec: BlockSpec | None) -> list:
+        """The block's slots, at least one for each of its docks."""
+        connections = list(self.by_id[block_id][4])
+        # The debugger and reflection blocks save two slots, the top and the
+        # clamp, with no slot for the tail, so counting from the end would read
+        # the block in the clamp as the one below. Only blocks that start a
+        # stack are filled out, since other blocks save extra slots on purpose.
+        short = spec is not None and len(connections) < len(spec.dock_types)
+        if short and spec.dock_types[0] == "unavailable":
+            connections += [None] * (len(spec.dock_types) - len(connections))
+        return connections
+
     def value(self, block_id):
         if block_id is None or block_id not in self.by_id:
             return None
         self.seen.add(block_id)
         name, props = _name_and_props(self.by_id[block_id])
-        connections = self.by_id[block_id][4]
         spec = self.specs.get(name)
+        connections = self.connections(block_id, spec)
         node: dict = {"block": name}
         if "value" in props:
             node["value"] = props["value"]
@@ -163,8 +175,8 @@ class _Reader:
         while block_id is not None and block_id in self.by_id and block_id not in self.seen:
             self.seen.add(block_id)
             name, props = _name_and_props(self.by_id[block_id])
-            connections = self.by_id[block_id][4]
             spec = self.specs.get(name)
+            connections = self.connections(block_id, spec)
             if spec is None or not spec.is_flow:
                 # An unknown block is kept and the stack ends there, since
                 # its slots, and so the block below it, are unknown.

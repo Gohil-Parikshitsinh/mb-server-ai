@@ -168,6 +168,24 @@ def test_widget_stacks_are_not_described_but_kept_by_edits(monkeypatch, fake) ->
     assert "aidebugger" in names
 
 
+def test_edits_keep_the_palette_debugger_block_whole(monkeypatch) -> None:
+    # The palette's debugger block saves two slots, start of stack and clamp, with no tail.
+    palette_block = [
+        [100, "aidebugger", 300, 50, [None, 101]],
+        [101, "print", 0, 0, [100, 102, None]],
+        [102, ["text", {"value": "Debugger Initiated"}], 0, 0, [101]],
+    ]
+    code = json.dumps(json.loads(PROJECT) + palette_block)
+    fixed = [[{"block": "start", "clamps": [[NOTE, NOTE]]}]]
+    monkeypatch.setattr(widgets.assistant, "_model", FakeModel(reply={"stacks": fixed, "changes": "- two notes"}))
+    project = post("/fix", {"code": code, "prompt": "play it twice", "history": []}).json()["project"]
+    by_id = {block[0]: block for block in project}
+    debugger = next(block for block in project if "aidebugger" in (block[1], block[1][0]))
+    inside = by_id[debugger[4][1]]
+    assert inside[1] == "print" and inside[4][0] == debugger[0]
+    assert debugger[4][-1] is None
+
+
 def test_make_returns_a_loadable_project(monkeypatch) -> None:
     stacks = [[{"block": "start", "clamps": [[NOTE]]}]]
     monkeypatch.setattr(widgets.assistant, "_model", FakeModel(reply={"title": "One note", "stacks": stacks}))
