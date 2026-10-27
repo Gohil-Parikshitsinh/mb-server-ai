@@ -114,6 +114,159 @@ def test_build_rejects_unknown_block() -> None:
         build_project([[{"block": "start", "clamps": [[{"block": "notablock"}]]}]], SPECS)
 
 
+PRINT = {"block": "print", "args": ["hi"]}
+
+
+@pytest.mark.parametrize("statement", [
+    {"block": "repeat", "args": [4, 1], "clamps": [[PRINT]]},
+    {"block": "print", "args": [{"block": "plus", "args": [1, 2, 3]}]},
+])
+def test_build_rejects_extra_arguments(statement) -> None:
+    # In Music Blocks the extra one would take the clamp's or the next block's slot.
+    with pytest.raises(ProjectError, match="argument"):
+        build_project([[{"block": "start", "clamps": [[statement]]}]], SPECS)
+
+
+@pytest.mark.parametrize("starter", [{"block": "start"}, {"block": "action", "args": ["tune"]}])
+def test_build_rejects_blocks_below_start_and_action(starter) -> None:
+    # Music Blocks empties their tail slot on loading, so the block would be left loose.
+    with pytest.raises(ProjectError, match="Nothing can go below"):
+        build_project([[starter, PRINT]], SPECS)
+
+
+def test_an_action_written_inside_start_gets_its_own_stack() -> None:
+    # As a model wrote "a drum beat": the action right after the block that calls it.
+    inner = {"block": "action", "args": ["inner"], "clamps": [[PRINT]]}
+    beat = {"block": "action", "args": ["beat"], "clamps": [[PRINT, inner]]}
+    call = {"block": "nameddo", "value": "beat"}
+    stacks = [[{"block": "start", "clamps": [[call, beat]]}]]
+    built = read_tree(build_project(stacks, SPECS), SPECS)
+    assert [stack[0]["block"] for stack in built] == ["start", "action", "action"]
+    assert [node["block"] for node in built[0][0]["clamps"][0]] == ["nameddo"]
+    assert not any("never defined" in problem for problem in check_tree(stacks, SPECS))
+
+
+def test_build_refuses_a_tuplet_outside_the_phrase_maker() -> None:
+    tuplet = {"block": "tuplet4", "args": [{"block": "divide", "args": [1, 4]}], "clamps": [[]]}
+    with pytest.raises(ProjectError, match="multiply note value"):
+        build_project([[{"block": "start", "clamps": [[tuplet]]}]], SPECS)
+    # A child's project with a Phrase Maker keeps its tuplets through an edit.
+    matrix = {"block": "matrix", "clamps": [[tuplet]]}
+    build_project([[{"block": "start", "clamps": [[PRINT]]}], [matrix]], SPECS)
+
+
+def test_build_splits_a_start_and_an_action_written_in_one_stack() -> None:
+    action = {"block": "action", "args": ["tune"], "clamps": [[PRINT]]}
+    blocks = build_project([[{"block": "start", "clamps": [[PRINT]]}, action]], SPECS)
+    assert [len(stack) for stack in read_tree(blocks, SPECS)] == [1, 1]
+    start = next(entry for entry in blocks if entry[1][0] == "start")
+    assert start[4][-1] is None
+
+
+@pytest.mark.parametrize("value, expected", [("1/8", [1, 8]), ("0.5", [1, 2]), ("1", [1, 1])])
+def test_tidy_reads_note_values_written_as_text(value, expected) -> None:
+    [note] = tidy_tree([{"block": "newnote", "args": [value], "clamps": [[{"block": "rest2"}]]}], SPECS)
+    assert note["args"] == [{"block": "divide", "args": expected}]
+
+
+def test_tidy_reads_a_meter_written_as_text() -> None:
+    [meter] = tidy_tree([{"block": "meter", "args": [3, "4"]}], SPECS)
+    assert meter["args"] == [3, {"block": "divide", "args": [1, 4]}]
+
+
+@pytest.mark.parametrize("block", ["notecounter", "notecounter2", "measureintervalsemitones", "measureintervalscalar"])
+def test_value_blocks_keep_the_blocks_in_their_clamp(block) -> None:
+    note = {"block": "newnote", "args": [{"block": "divide", "args": [1, 4]}], "clamps": [[{"block": "rest2"}]]}
+    stacks = [[{"block": "start", "clamps": [[{"block": "print", "args": [{"block": block, "clamps": [[note]]}]}]]}]]
+    blocks = build_project(stacks, SPECS)
+    assert read_tree(blocks, SPECS) == stacks
+    counter = next(entry for entry in blocks if _name(entry) == block)
+    assert _name(blocks[counter[4][1]]) == "newnote"
+
+
+@pytest.mark.parametrize("statement", [
+    {"block": ["print"]},
+    {"block": "print", "args": 5},
+    {"block": "print", "args": [{"block": {"name": "plus"}}]},
+    {"block": "print", "args": [{"block": "notecounter", "clamps": 5}]},
+])
+def test_tidy_refuses_shapes_it_cannot_read(statement) -> None:
+    # A ProjectError goes back to the model to fix. Anything else failed the request.
+    with pytest.raises(ProjectError):
+        tidy_tree([{"block": "start", "clamps": [[statement]]}], SPECS)
+
+
+def test_rebuilding_keeps_the_mouse_and_folded_blocks() -> None:
+    mouse = {"collapsed": False, "xcor": -100, "ycor": 50, "heading": 90, "color": 10, "shade": 50,
+             "pensize": 5, "grey": 100, "name": "Ana"}
+    saved = [
+        [0, ["start", mouse], 250, 100, [None, 1, None]],
+        [1, ["nameddo", {"value": "tune"}], 0, 0, [0, None]],
+        [2, ["action", {"collapsed": True}], 600, 100, [None, 3, 4, None]],
+        [3, ["text", {"value": "tune"}], 0, 0, [2]],
+        [4, "print", 0, 0, [2, 5, None]],
+        [5, ["text", {"value": "hi"}], 0, 0, [4]],
+    ]
+    stacks = read_tree(saved, SPECS)
+    assert stacks[0][0]["props"] == {key: value for key, value in mouse.items() if key != "collapsed"}
+    assert stacks[1][0]["props"] == {"collapsed": True}
+    rebuilt = build_project(stacks, SPECS)
+    assert read_tree(rebuilt, SPECS) == stacks
+    assert rebuilt[0][1] == ["start", mouse]
+
+
+def test_palette_shortcuts_are_found_from_music_blocks() -> None:
+    shortcuts = {name for name, spec in SPECS.items() if spec.shortcut_for is not None}
+    assert {"kick", "snare", "hihat", "setdrumvolume", "ppp", "fff", "red", "quarterNote",
+            "stuplet3", "octave", "fifth", "third", "pitch2", "storebox1"} <= shortcuts
+    # These expand into a note or pitch around them when dragged, but run on their own.
+    assert not {"rest2", "flat", "scaledegree2", "newnote", "playdrum"} & shortcuts
+
+
+def test_tidy_turns_palette_shortcuts_into_the_blocks_they_expand_into() -> None:
+    note = {"block": "newnote", "args": [{"block": "divide", "args": [1, 4]}], "clamps": [[{"block": "rest2"}]]}
+    stack = [{"block": "start", "clamps": [[
+        {"block": "kick"},
+        {"block": "red"},
+        {"block": "octave", "clamps": [[note]]},
+        {"block": "print", "args": [{"block": "box1"}]},
+    ]]}]
+    kick, red, octave, show = tidy_tree(stack, SPECS)[0]["clamps"][0]
+    assert kick == {"block": "playdrum", "args": [{"block": "drumname", "value": "kick drum"}]}
+    assert red == {"block": "setcolor", "args": [0]}
+    assert octave == {"block": "settransposition", "args": [{"block": "multiply", "args": [1, 12]}], "clamps": [[note]]}
+    assert show["args"] == [{"block": "namedbox", "value": "box1"}]
+    assert build_project([tidy_tree(stack, SPECS)], SPECS)
+
+
+@pytest.mark.parametrize("statement, real", [
+    # ppp expands into a hidden block with a voice only the browser knows.
+    ({"block": "ppp"}, '"setsynthvolume"'),
+    ({"block": "setdrumvolume", "args": ["kick drum", 80]}, '"setsynthvolume"'),
+    ({"block": "matrixgmajor"}, '"matrix"'),
+    ({"block": "storebox1", "args": [5]}, '"storein2"'),
+])
+def test_tidy_names_the_real_block_for_other_shortcuts(statement, real) -> None:
+    with pytest.raises(ProjectError, match=f"palette shortcut.*{real}"):
+        tidy_tree([statement], SPECS)
+
+
+@pytest.mark.parametrize("name", sorted(name for name, spec in SPECS.items() if spec.shortcut_for is not None))
+def test_every_shortcut_is_expanded_or_refused(name) -> None:
+    try:
+        stack = tidy_tree([{"block": "start", "clamps": [[{"block": name}]]}], SPECS)
+    except ProjectError as error:
+        assert "palette shortcut" in str(error)
+        return
+    if SPECS[stack[0]["clamps"][0][0]["block"]].is_flow:
+        blocks = build_project([stack], SPECS)
+        assert not any(SPECS[_name(entry)].shortcut_for for entry in blocks)
+
+
+def _name(entry: list) -> str:
+    return entry[1] if isinstance(entry[1], str) else entry[1][0]
+
+
 def test_build_lays_out_notes_like_music_blocks() -> None:
     stacks = [[{
         "block": "start",
@@ -149,7 +302,7 @@ def test_build_adds_no_spacer_under_a_one_row_value() -> None:
 @pytest.mark.parametrize(("value", "expected"), [(0.25, [1, 4]), (0.375, [3, 8]), (1, [1, 1])])
 def test_tidy_writes_note_values_as_fractions(value: float, expected: list[int]) -> None:
     note = {"block": "newnote", "args": [value], "clamps": [[{"block": "rest2"}]]}
-    blocks = build_project([tidy_tree([{"block": "start", "clamps": [[note]]}])], SPECS)
+    blocks = build_project([tidy_tree([{"block": "start", "clamps": [[note]]}], SPECS)], SPECS)
     built = read_tree(blocks, SPECS)[0][0]["clamps"][0][0]
     assert built["args"] == [{"block": "divide", "args": expected}]
 
@@ -157,12 +310,27 @@ def test_tidy_writes_note_values_as_fractions(value: float, expected: list[int])
 @pytest.mark.parametrize("block", ["setmasterbpm2", "setbpm3", "meter"])
 @pytest.mark.parametrize("beat", [4, 0.25, {"block": "divide", "args": [1, 4]}])
 def test_tidy_reads_a_beat_value_of_4_as_a_quarter_note(block, beat) -> None:
-    [tidied] = tidy_tree([{"block": block, "args": [4, beat]}])
+    [tidied] = tidy_tree([{"block": block, "args": [4, beat]}], SPECS)
     assert tidied["args"] == [4, {"block": "divide", "args": [1, 4]}]
 
 
+@pytest.mark.parametrize("statement, expected", [
+    ({"block": "newnote", "args": [4]}, [{"block": "divide", "args": [1, 4]}]),
+    ({"block": "newnote", "args": ["8"]}, [{"block": "divide", "args": [1, 8]}]),
+    ({"block": "stuplet", "args": [3, "1/2"]}, [3, {"block": "divide", "args": [1, 2]}]),
+    ({"block": "tuplet4", "args": [8]}, [{"block": "divide", "args": [1, 8]}]),
+    ({"block": "newswing2", "args": ["1/24", 8]}, [{"block": "divide", "args": [1, 24]}, {"block": "divide", "args": [1, 8]}]),
+    ({"block": "pickup", "args": ["3/4"]}, [{"block": "divide", "args": [3, 4]}]),
+    # Written as a fraction, a note longer than a whole note is kept.
+    ({"block": "newnote", "args": [{"block": "divide", "args": [2, 1]}]}, [{"block": "divide", "args": [2, 1]}]),
+])
+def test_tidy_reads_note_values_the_way_musicians_write_them(statement, expected) -> None:
+    [tidied] = tidy_tree([statement], SPECS)
+    assert tidied["args"] == expected
+
+
 def test_tidy_reads_6_8_time_as_six_eighth_notes() -> None:
-    [meter] = tidy_tree([{"block": "meter", "args": [6, 8]}])
+    [meter] = tidy_tree([{"block": "meter", "args": [6, 8]}], SPECS)
     assert meter["args"] == [6, {"block": "divide", "args": [1, 8]}]
 
 
@@ -181,7 +349,7 @@ def test_tidy_fixes_what_models_get_wrong() -> None:
         ]]}],
         [{"block": "action", "args": ["sing"], "clamps": [[{"block": "playdrum", "args": ["kick drum"]}]]}],
     ]
-    stacks = read_tree(build_project([tidy_tree(stack) for stack in model], SPECS), SPECS)
+    stacks = read_tree(build_project([tidy_tree(stack, SPECS) for stack in model], SPECS), SPECS)
     start, play, _sing = stacks
     store, timbre = start[0]["clamps"][0]
     assert store == {"block": "storein2", "value": "counter", "args": [0]}

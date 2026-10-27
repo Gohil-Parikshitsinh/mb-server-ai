@@ -10,6 +10,7 @@ import json
 import math
 import re
 import sys
+import unicodedata
 from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
@@ -142,7 +143,10 @@ def build(checkout: Path) -> list[Document]:
     return block_documents(checkout) + guide_documents(checkout) + example_documents(checkout)
 
 
-TOKEN = re.compile(r"[a-z0-9]+")
+# Letters and digits in any script, not only a to z, so "rápido" stays one word.
+# Hindi vowel signs are not letters to Python, so the Devanagari block is added
+# without its full stops (U+0964 and U+0965).
+TOKEN = re.compile(r"(?:[^\W_]|[\u0900-\u0963\u0966-\u097f])+")
 # Question words match every guide section and drown out the words that matter.
 STOPWORDS = set(
     "a an the and or of to in on for with is are was be it its this that how do does i my me "
@@ -162,9 +166,31 @@ SYNONYMS = {
     for word in ("loud", "louder", "quiet", "quieter", "soft", "softer")
 } | {"loop": "repeat forever", "again": "repeat", "twice": "repeat"}
 
+# The documents are in English, so on 27 Oct 2026 a Spanish or Hindi question
+# about tempo found no tempo block. These are everyday words for what children
+# ask about most, in Spanish, Portuguese, French, German and Hindi, each with
+# the English words the documents use. The prompts also tell the model to look
+# for blocks by what they do, so a language left out here still gets the full
+# list of blocks.
+TRANSLATED = {
+    "tempo beats per minute": "velocidad rápido lento despacio velocidade devagar vitesse vite rapide "
+    "lent lente schnell schneller langsam langsamer geschwindigkeit गति तेज़ तेज धीमा धीमी धीरे",
+    "volume": "volumen fuerte suave fort doux laut lauter leise lautstärke आवाज़ आवाज",
+    "repeat": "repetir repite repita bucle répéter répète boucle wiederholen wiederhole schleife "
+    "दोहराना दोहराओ दोहराएं",
+    "drum": "tambor batería bateria tambour batterie trommel schlagzeug ढोल ड्रम",
+    "instrument": "instrumento instrumentos वाद्य",
+}
+
 
 def tokens(text: str) -> list[str]:
-    return [token for token in TOKEN.findall(text.lower()) if token not in STOPWORDS]
+    # NFC, so a letter typed as one character or as a letter and a mark,
+    # such as the Hindi ज़, gives the same token.
+    text = unicodedata.normalize("NFC", text.lower())
+    return [token for token in TOKEN.findall(text) if token not in STOPWORDS]
+
+
+SYNONYMS |= {word: english for english, words in TRANSLATED.items() for word in tokens(words)}
 
 
 class Knowledge:

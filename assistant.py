@@ -12,7 +12,9 @@ import sys
 from bedrock import Model, ModelError
 from knowledge import Document, Knowledge, tokens
 from project import (
+    CLAMP_DOCKS,
     LAYOUT_BLOCKS,
+    PHRASE_MAKER_ONLY,
     BlockSpec,
     ProjectError,
     block_names,
@@ -35,9 +37,16 @@ CAN_DO = """These are all the blocks in this version of Music Blocks. If the chi
 no block can do, say so kindly and offer the closest thing that is possible."""
 
 
-def usable(spec: BlockSpec) -> bool:
+def in_palette(spec: BlockSpec) -> bool:
     """Whether a child can find the block in a palette."""
     return (spec.usable or spec.name in PALETTE_MADE) and spec.name not in LAYOUT_BLOCKS
+
+
+def usable(spec: BlockSpec) -> bool:
+    """Whether the block also runs in a project the model builds. Palette
+    shortcuts such as kick only turn into other blocks when dragged out, so in a
+    project from the model they stop the mouse with "I do not know how to kick."."""
+    return in_palette(spec) and spec.shortcut_for is None and spec.name not in PHRASE_MAKER_ONLY
 
 MAX_TEXT = 2000
 # The JSON tree of a project the debugger may rewrite, about 300 blocks.
@@ -59,6 +68,7 @@ children aged 8 to 14 and their teachers.
 
 - Answer only about Music Blocks, music and programming. If a question is about something
   else, or is unsafe, kindly bring it back to making music.
+- Write in the language of the child's latest message.
 - Use simple words, short sentences and numbered steps.
 - Name blocks exactly as Music Blocks shows them and say which palette they are in.
 - Only describe blocks and features found in the reference below. If the reference does not
@@ -79,7 +89,14 @@ def _clip(text: str, limit: int = MAX_TEXT) -> str:
 
 def _block_signature(spec: BlockSpec) -> str:
     slots = []
-    for index in range(spec.arg_count):
+    if spec.flow_type == "arg":
+        # Do and calculate with arguments, and make block: the last argument
+        # dock starts a list that grows by one slot for each value, and the
+        # "in" docks after it are not arguments, as the saved examples show.
+        # Shown as their docks, doArg read as [anyin, anyin, in].
+        inputs = [dock for dock in spec.dock_types[1:] if dock not in CLAMP_DOCKS]
+        slots = inputs[:-1] + ["any number of values"]
+    for index in range(spec.arg_count if spec.flow_type != "arg" else 0):
         dock = spec.dock_types[1 + index]
         label = spec.arg_labels[index] if index < len(spec.arg_labels) and spec.arg_labels[index] else ""
         slots.append(f"{label}:{dock}".lstrip(":"))
@@ -88,6 +105,10 @@ def _block_signature(spec: BlockSpec) -> str:
     return f"{spec.name} ({spec.label or spec.name}; {kind}; args=[{', '.join(slots)}]{clamps})"
 
 
+# On 27 Oct 2026 "when I press the space bar it plays a drum" got a click
+# project, since only click and broadcast were shown. In Music Blocks
+# (js/activity/keyboard-controller.js) Space and Enter stop a running project,
+# so the key example steers away from them.
 TREE_FORMAT = """Reply with JSON only: {"title": "...", "stacks": [stack, ...]}.
 
 A stack is a list of statements. The first stack starts with a "start" block whose clamp
@@ -99,7 +120,8 @@ A statement is {"block": name, "args": [value, ...], "clamps": [[statement, ...]
 
 A value is a plain number, a plain string for text, {"block": name, "value": v} for pickers
 such as solfege, notename and drumname, or {"block": name, "args": [value, ...]} for
-operators such as divide and plus.
+operators such as divide and plus. A value block with clamps, such as notecounter, takes "clamps"
+the same way a statement does.
 
 Example, a quarter note sol in octave 4 and a kick drum, repeated twice:
 {"title": "Two beats", "stacks": [[{"block": "start", "clamps": [[
@@ -128,18 +150,45 @@ click on the mouse, put the listen block in that mouse's start block:
 {"block": "dispatch", "args": ["jump"]} (broadcast) sends an event of your own, which
 {"block": "listen", "args": ["jump", "jump"]} in any start block can answer.
 
+For a key press, a start block checks the keyboard block in a forever loop. keyboard gives the
+code of the last key pressed, then forgets it, so store it in a box once and compare the box: 65 to
+90 for the letters A to Z, 48 to 57 for 0 to 9, and 37 to 40 for the arrow keys left, up, right and
+down. Never put keyboard straight into switch or into more than one if, since only the first read
+gets the key. Space and Enter stop a playing project, so if the child asks for one of them, use a
+letter key and say why. Tell the child which key to press with a print block, for example D (68)
+playing the action "drum", with one if for each key:
+{"block": "start", "clamps": [[
+  {"block": "print", "args": ["Press D to play the drum"]},
+  {"block": "forever", "clamps": [[
+    {"block": "wait", "args": [0.01]},
+    {"block": "storein", "args": ["key", {"block": "keyboard"}]},
+    {"block": "if", "args": [{"block": "equal", "args": [{"block": "namedbox", "value": "key"}, 68]}],
+     "clamps": [[{"block": "nameddo", "value": "drum"}]]}
+  ]]}
+]]}
+
 Write a run of single notes as one melody statement, anywhere a statement can go:
 {"block": "melody", "notes": "E5 1/16, D#5 1/16, E5 1/16, rest 1/8, sol4 1/4"}
 Each note is a pitch and a duration. A pitch is a note name with an optional # or b and an
 octave (C4, F#4, Bb3), or solfege and an octave (do4, sol4, fa#4). "rest" is a silence.
+For triplets, put three 1/8 notes inside multiplybeatfactor with 2/3, so they take the time of
+two: {"block": "multiplybeatfactor", "args": [{"block": "divide", "args": [2, 3]}], "clamps": [[
+{"block": "melody", "notes": "C4 1/8, D4 1/8, E4 1/8"}]]}. The tuplet block only works inside the
+Phrase Maker.
 Use melody for every tune and keep other blocks for drums, chords and effects. Melody is only a
 shorthand: Music Blocks shows it as note blocks, and has no melody block, so to the child always
 call it notes or note blocks."""
 
 
+# On 27 Oct 2026 "make it 3/4" put meter in the first of three start blocks
+# only, and a Twinkle project named its actions "bread slice" and "P+J".
+# Meter and key are kept per mouse in Music Blocks (setMeter and setKey in
+# js/turtleactions), and master beats per minute is not.
 STYLE = """Write it the way the example projects that come with Music Blocks are written:
-- Put the music in actions named for what they do, such as "verse", "chorus" or "draw star". Keep
-  the start block short, settings at the top and then the action blocks (nameddo) in order.
+- Put the music in actions named for what they do, such as "verse", "chorus", "beat" or "draw
+  star". Use one or two plain words in the child's language that say which part it is, never
+  jokes, initials or made-up names. Keep the start block short, settings at the top and then the
+  action blocks (nameddo) in order.
 - Reuse actions. Something that repeats exactly goes in a "repeat". Something that changes each
   time, such as a note getting higher, goes in a box that the loop changes.
 - Put "set instrument" (settimbre) in the start block, around the action blocks it plays.
@@ -149,7 +198,11 @@ STYLE = """Write it the way the example projects that come with Music Blocks are
 - Parts that play at the same time, such as a tune, a bass line and drums, each get their own
   start block. All start blocks play together.
 - Set the tempo once, with "master beats per minute" (setmasterbpm2) at the top of the first
-  start block, and only if the child asks for a speed or the song needs one.
+  start block, and only if the child asks for a speed or the song needs one. It sets the speed of
+  every start block.
+- "meter" and "set key" (setkey2) only change the start block they are in. So a change to the
+  whole song, such as 3/4 time or a new key, goes at the top of every start block, unless the
+  child asks for one part only.
 - When the child asks for a mood or a style, choose the music theory that makes it: for a horror
   theme a minor key or the locrian mode, a slow tempo, low octaves, half steps, tritones and
   sudden silences; for a happy song a major key, a quicker tempo and leaps upwards. Say in the
@@ -158,8 +211,8 @@ STYLE = """Write it the way the example projects that come with Music Blocks are
 - Use solfege (do, re, mi) unless the child uses letter names. Keep tunes between octave 3 and 5,
   and bass lines in octave 3.
 - A rest is a note with "silence" (rest2) inside. A chord is one note with several pitch blocks.
-- Add "print" blocks only for lyrics, one word or syllable inside the note it is sung on. Add
-  "comment" blocks only if the child asks."""
+- Add "print" blocks only for lyrics, one word or syllable inside the note it is sung on, and to
+  say which key to press. Add "comment" blocks only if the child asks."""
 
 
 EXAMPLES_URL = "https://musicblocks.sugarlabs.org/examples/"
@@ -242,13 +295,21 @@ BARE_URL = re.compile(r"https?://[^\s)\]]+")
 def keep_known_links(text: str, allowed: set[str]) -> str:
     """The text with only the links we checked. A link the model made up keeps
     its words and loses its address, since models invent addresses."""
+
+    def bare(match: re.Match) -> str:
+        # A full stop or comma after an address ends the sentence, not the address.
+        address = match.group(0).rstrip(".,;:!?")
+        ending = match.group(0)[len(address):]
+        return address + ending if address in allowed else ending
+
     # split gives the text between links, then each link's words and address.
+    # A made-up address can also be the words of a link.
     parts = MARKDOWN_LINK.split(text)
     kept = []
     for index in range(0, len(parts), 3):
-        kept.append(BARE_URL.sub(lambda match: match.group(0) if match.group(0) in allowed else "", parts[index]))
+        kept.append(BARE_URL.sub(bare, parts[index]))
         if index + 2 < len(parts):
-            words, url = parts[index + 1], parts[index + 2]
+            words, url = BARE_URL.sub(bare, parts[index + 1]), parts[index + 2]
             kept.append(f"[{words}]({url})" if url in allowed else words)
     return "".join(kept)
 
@@ -278,8 +339,9 @@ class Assistant:
         """Every block a child can find, by palette, short enough for every chat
         prompt, so an answer never offers a block that does not exist."""
         palettes: dict[str, list[str]] = {}
+        # Shortcuts too, since a child drags "kick drum" from the palette.
         for spec in self.specs.values():
-            if usable(spec):
+            if in_palette(spec):
                 palettes.setdefault(spec.palette or "other", []).append(spec.label or spec.name)
         listed = "\n".join(f"{palette}: {', '.join(sorted(set(labels)))}" for palette, labels in sorted(palettes.items()))
         return "Every block in Music Blocks, by palette:\n" + listed + "\n" + CAN_DO
@@ -366,7 +428,8 @@ class Assistant:
         # can keep them short in its answer.
         current = json.dumps([compress_melodies(stack) for stack in stacks])
         if len(current) > MAX_EDIT:
-            raise ProjectError("It is too big for me to change automatically.")
+            # Shown after "I can't change this project automatically."
+            raise ProjectError("It is too big for me to change.")
         catalog = "\n".join(
             _block_signature(spec)
             for spec in self.specs.values()
@@ -382,7 +445,9 @@ class Assistant:
                 '{"title": "...", "stacks": [stack, ...]}', '{"changes": "...", "stacks": [stack, ...]}'
             )
             + '\n\n"changes" is a short Markdown list, for the child, of what you changed and why, '
-            "naming the blocks.\n\nFor the parts you add or change, and without moving what the "
+            'naming the blocks.\n\n"props" hold where each mouse starts, its colour and name, and '
+            "which blocks are folded. Copy them unchanged onto the blocks you keep.\n\n"
+            "For the parts you add or change, and without moving what the "
             "child made, follow these:\n"
             + STYLE
             + "\n\nBlocks you may use (name, label, kind, argument slots):\n"
@@ -423,7 +488,7 @@ class Assistant:
                     # into the list, are dropped rather than failing the build
                     # (21 Oct 2026).
                     stacks = [
-                        tidy_tree(expand_melodies(stack))
+                        tidy_tree(expand_melodies(stack), self.specs)
                         for stack in stacks
                         if stack and isinstance(stack, (list, dict))
                     ] + (extra or [])

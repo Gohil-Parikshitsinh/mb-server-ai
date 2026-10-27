@@ -15,6 +15,7 @@ import os
 import re
 import sys
 import traceback
+from concurrent.futures import ThreadPoolExecutor
 
 from fastapi import APIRouter, Body, HTTPException, Request
 from fastapi.responses import JSONResponse
@@ -63,9 +64,16 @@ def model() -> Model:
     return _model
 
 
+# On 27 Oct 2026 "who will win the cricket world cup? and what's 45 times 12"
+# got "540", and a Spanish or Hindi question about tempo got "not sure which
+# block changes the speed", since the reference search only knows English.
 SAFETY = """The person writing is usually a child aged 8 to 14 using Music Blocks.
 - Talk only about their Music Blocks project, music and programming. If they bring up anything
-  else, or anything unsafe, kindly bring the chat back to the project.
+  else, or anything unsafe, kindly bring the chat back to the project. Do not answer the other
+  question, even a short one such as a sports result or a sum for homework. Maths about music,
+  such as how many beats are in 3 bars of 4/4, is fine.
+- Answer in the language of the child's latest message. The reference and the list of blocks
+  are in English, so look for a block there by what it does.
 - Use simple words and short sentences. Be warm and encouraging.
 - Never ask for names, ages, schools, where they live or any personal information. If they share
   it, do not repeat it.
@@ -76,16 +84,33 @@ SAFETY = """The person writing is usually a child aged 8 to 14 using Music Block
 - You are an AI. If asked, say so plainly."""
 
 
+MAX_MESSAGE = 4000
+MAX_ALGORITHM = 8000
+
+
 class Message(BaseModel):
     role: str = Field(max_length=20)
-    content: str = Field(default="", max_length=4000)
+    content: str = Field(default="", max_length=MAX_MESSAGE)
+
+
+def _fit(text: str, limit: int) -> str:
+    """The text cut at the last line break that fits the limit. The widgets
+    send replies and the description back with every message, so one longer
+    than the request allows would make every later request fail."""
+    if len(text) <= limit:
+        return text
+    cut = text.rfind("\n", 0, limit)
+    return text[: cut if cut > 0 else limit].rstrip()
+
+
+MALFORMED = "This request is too long or is missing something."
 
 
 def _valid(schema: type[BaseModel], body: dict) -> BaseModel:
     try:
         return schema.model_validate(body)
     except ValidationError as error:
-        raise HTTPException(400, "This request is too long or is missing something.") from error
+        raise HTTPException(400, MALFORMED) from error
 
 
 def _answer(request: Request, schema: type[BaseModel], body: dict, call) -> dict | JSONResponse:
@@ -98,7 +123,11 @@ def _answer(request: Request, schema: type[BaseModel], body: dict, call) -> dict
         # Checked after the request is known to be well formed, so junk
         # requests cannot use up the day.
         limiter.check(request)
-        return call(data)
+        result = call(data)
+        if isinstance(result, dict) and isinstance(result.get("response"), str):
+            # Both widgets keep each reply in the history they send next time.
+            result["response"] = _fit(result["response"], MAX_MESSAGE)
+        return result
     except HTTPException as error:
         return JSONResponse({"error": error.detail}, status_code=error.status_code)
     except ProjectError as error:
@@ -126,9 +155,19 @@ def _project(code: str) -> dict:
     )
     return {
         "stacks": stacks,
-        "tree": tree[:MAX_TREE] or "(no blocks yet)",
+        "tree": tree[:MAX_TREE] or NO_BLOCKS,
         "problems": check_tree(stacks, assistant.specs),
     }
+
+
+NO_BLOCKS = "(no blocks yet)"
+# Reflection keeps the description for every later mentor reply. On 27 Oct 2026
+# a child deleted every block and pressed Refresh, and the model's description
+# still listed the old song step by step. So an empty project is described here.
+EMPTY = {
+    "algorithm": "There are no blocks yet.",
+    "response": "There are no blocks in your project yet. What would you like to make?",
+}
 
 
 # Reflection
@@ -199,8 +238,9 @@ Reference about Music Blocks, for questions about blocks:
 ALGORITHM_SYSTEM = """You read a child's Music Blocks project and describe it.
 
 Reply with JSON only: {{"algorithm": "...", "response": "..."}}.
-- "algorithm" is a numbered list of what the project does when it runs, one step per line, in
-  simple words. Name blocks as Music Blocks shows them.
+- "algorithm" is a numbered list of what the project now does when it runs, one step per line, in
+  simple words. Name blocks as Music Blocks shows them. Describe only the blocks under "The project
+  now", never blocks from before.
 - "response" is one or two short sentences for the child. {response}
 
 {safety}
@@ -236,7 +276,7 @@ class ChatRequest(BaseModel):
     query: str = Field(min_length=1, max_length=2000)
     messages: list[Message] = Field(default_factory=list, max_length=200)
     mentor: str = Field(default="meta", max_length=20)
-    algorithm: str = Field(default="", max_length=8000)
+    algorithm: str = Field(default="", max_length=MAX_ALGORITHM)
     conversation_summary: str | None = Field(default=None, max_length=4000)
     summarized_up_to: int = Field(default=0, ge=0, le=100_000)
 
@@ -266,6 +306,20 @@ def _one_reply(text: str) -> str:
     return text
 
 
+def _alternating(turns: list[dict]) -> list[dict]:
+    """Turns with any run of the same speaker joined into one. A request that
+    failed leaves the child's message in the widget's history with no reply,
+    so the next request has two of the child's turns in a row, and some model
+    APIs refuse turns that do not alternate."""
+    joined: list[dict] = []
+    for turn in turns:
+        if joined and joined[-1]["role"] == turn["role"]:
+            joined[-1] = {"role": turn["role"], "text": joined[-1]["text"] + "\n\n" + turn["text"]}
+        else:
+            joined.append(turn)
+    return joined
+
+
 def _answer_with_links(system: str, turns: list[dict], query: str) -> str:
     """The model's answer, knowing every block there is and offered checked
     places to learn more about the query. The model links one only where it
@@ -274,7 +328,7 @@ def _answer_with_links(system: str, turns: list[dict], query: str) -> str:
     links, allowed = assistant.links_rule(query)
     if links:
         system += "\n\n" + links
-    return keep_known_links(_one_reply(model().generate(system, turns)), allowed)
+    return keep_known_links(_one_reply(model().generate(system, _alternating(turns))), allowed)
 
 
 def _algorithm(project: dict, response: str, task: str) -> dict:
@@ -284,14 +338,18 @@ def _algorithm(project: dict, response: str, task: str) -> dict:
     reply = model().generate_json(system, [{"role": "user", "text": task}])
     if not isinstance(reply, dict) or not str(reply.get("algorithm") or "").strip():
         raise ModelError("The model did not describe the project.")
-    return {"algorithm": str(reply["algorithm"]), "response": str(reply.get("response") or "")}
+    # Reflection sends the description back with every /chat.
+    algorithm = _fit(str(reply["algorithm"]), MAX_ALGORITHM)
+    return {"algorithm": algorithm, "response": str(reply.get("response") or "")}
 
 
 @router.post("/projectcode", response_model=None)
 def project_code(request: Request, body: dict = Body(...)) -> dict | JSONResponse:
     def call(data: CodeRequest) -> dict:
         project = _project(data.code)
-        task = f"The project, one block per line, indented inside its parent:\n\n{project['tree']}"
+        if project["tree"] == NO_BLOCKS:
+            return dict(EMPTY)
+        task = f"The project now, one block per line, indented inside its parent:\n\n{project['tree']}"
         return _algorithm(project, "Guess what the project is for, then ask if your guess is right.", task)
 
     return _answer(request, CodeRequest, body, call)
@@ -311,9 +369,13 @@ def update_code(request: Request, body: dict = Body(...)) -> dict | JSONResponse
         if old_tree == new["tree"]:
             # The widget keeps its old description when it sees "unchanged".
             return {"algorithm": "unchanged", "response": "I don't see any changes to your blocks yet."}
+        if new["tree"] == NO_BLOCKS:
+            return dict(EMPTY)
+        # The project now comes last, nearest the reply, and the one before
+        # is marked as only for saying what changed.
         task = (
-            f"The project now, one block per line:\n\n{new['tree']}\n\n"
-            f"The project before:\n\n{old_tree or '(not known)'}"
+            f"The project before, only to say what changed:\n\n{old_tree or '(not known)'}\n\n"
+            f"The project now, one block per line:\n\n{new['tree']}"
         )
         return _algorithm(new, "Say what changed since before, then ask if you understood it right.", task)
 
@@ -351,24 +413,31 @@ def chat(request: Request, body: dict = Body(...)) -> dict | JSONResponse:
         if data.conversation_summary:
             opening += f"\n\nWhat we talked about before:\n{data.conversation_summary}"
         turns = [{"role": "user", "text": opening}, *turns, {"role": "user", "text": data.query}]
-        # On 21 Oct 2026 a model began a reply with "(Rohan said)", copying the labels.
-        text = re.sub(r"^\((Rohan|Beethoven|Alan|Mentor) said\)\s*", "", _answer_with_links(system, turns, data.query))
-        reply: dict = {"response": text}
 
-        if len(data.messages) > SUMMARIZE_AFTER:
-            older = data.messages[:-KEEP_RECENT]
-            notes = f"Earlier summary:\n{data.conversation_summary}\n\n" if data.conversation_summary else ""
-            try:
-                summary = model().generate(
+        # The summary runs beside the reply, not after it, since the widget
+        # gives up after 30 seconds and two calls in a row add up.
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            summary_job = None
+            if len(data.messages) > SUMMARIZE_AFTER:
+                older = data.messages[:-KEEP_RECENT]
+                notes = f"Earlier summary:\n{data.conversation_summary}\n\n" if data.conversation_summary else ""
+                summary_job = pool.submit(
+                    model().generate,
                     SUMMARY_SYSTEM.format(safety=SAFETY),
                     [{"role": "user", "text": f"{notes}Chat to summarise:\n{_transcript(older)}"}],
                 )
-            except ModelError as error:
-                # The reply is still good, and the next message tries again.
-                print(f"musicblocks reflection summary: {error}", file=sys.stderr)
-            else:
-                reply["conversation_summary"] = summary
-                reply["summarized_up_to"] = data.summarized_up_to + len(older)
+            # On 21 Oct 2026 a model began a reply with "(Rohan said)", copying the labels.
+            text = re.sub(r"^\((Rohan|Beethoven|Alan|Mentor) said\)\s*", "", _answer_with_links(system, turns, data.query))
+            reply: dict = {"response": text}
+            if summary_job is not None:
+                try:
+                    summary = summary_job.result()
+                except ModelError as error:
+                    # The reply is still good, and the next message tries again.
+                    print(f"musicblocks reflection summary: {error}", file=sys.stderr)
+                else:
+                    reply["conversation_summary"] = summary
+                    reply["summarized_up_to"] = data.summarized_up_to + len(older)
         return reply
 
     return _answer(request, ChatRequest, body, call)
@@ -400,8 +469,8 @@ and help them find and fix problems.
   Music Blocks shows them and say which palette they are in, as the reference gives it.
 - The "Stack" headings below are only for you. The child does not see stack numbers, so say
   "the blocks outside start" and the like instead.
-- Only describe blocks and features found in the project or the reference. If the reference does
-  not cover something, say you are not sure and suggest the Music Blocks guide.
+- Only describe blocks and features found in the project, the reference or the list of every
+  block. If none of them covers something, say you are not sure and suggest the Music Blocks guide.
 - If the child wants you to change their project or make a new one, tell them to open the
   "Edit project" tab and write what they want there. You cannot change blocks from the chat.
 

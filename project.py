@@ -17,7 +17,7 @@ or plain numbers and strings.
 import html
 import json
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from fractions import Fraction
 from pathlib import Path
 
@@ -51,6 +51,10 @@ class BlockSpec:
     flow_type: str | None
     # Hidden or deprecated blocks are in no palette, so a child cannot find them.
     usable: bool = True
+    # What a palette shortcut such as kick expands into, as saved project
+    # entries, and None for every other block. Music Blocks only expands it
+    # when it is dragged from the palette, not when a project loads.
+    shortcut_for: list | None = field(default=None, compare=False)
 
     @property
     def is_flow(self) -> bool:
@@ -71,6 +75,12 @@ class BlockSpec:
     @property
     def arg_count(self) -> int:
         return len(self.dock_types) - 1 - self.clamp_count - (1 if self.has_next else 0)
+
+    def check_arg_count(self, given: int) -> None:
+        # Music Blocks fills slots by position, so an extra argument would land
+        # in the clamp or the tail and push the blocks there out of place.
+        if self.flow_type != "arg" and given > self.arg_count:
+            raise ProjectError(f'"{self.name}" takes {self.arg_count} argument(s), got {given}.')
 
     def arg_slots(self, given: int) -> int:
         """Slots to save for the given number of arguments. Argument clamps save
@@ -95,9 +105,19 @@ def load_specs(path: Path = DATA_DIR / "blocks.json") -> dict[str, BlockSpec]:
             beginner=record["beginner"],
             flow_type=record["flowType"],
             usable=not (record.get("hidden") or record.get("deprecated")),
+            shortcut_for=record.get("shortcutFor"),
         )
         for record in records
     }
+
+
+# Music Blocks empties the tail slot of these when it loads a project
+# (loadNewBlocks in js/blocks.js), so a block saved there is left loose.
+TAIL_CLEARED = {"start", "action"}
+
+# Blocks that only work inside the Phrase Maker widget. Anywhere else Music Blocks
+# stops with an error (addColBlock in js/turtle-singer.js) and plays nothing.
+PHRASE_MAKER_ONLY = {"tuplet4": 'For triplets, put three 1/8 notes inside "multiply note value" with 2/3.'}
 
 
 class ProjectError(ValueError):
@@ -160,12 +180,17 @@ class _Reader:
         node: dict = {"block": name}
         if "value" in props:
             node["value"] = props["value"]
-        arg_ids = connections[1:]
+        arg_ids, clamp_ids = connections[1:], []
         if spec is not None and spec.clamp_count:
-            arg_ids = arg_ids[: len(arg_ids) - spec.clamp_count]
+            # Value blocks such as note counter hold notes in a clamp, which an
+            # edit would otherwise drop.
+            arg_ids, clamp_ids = arg_ids[: len(arg_ids) - spec.clamp_count], arg_ids[len(arg_ids) - spec.clamp_count :]
         args = [self.value(arg) for arg in arg_ids]
         if args:
             node["args"] = args
+        clamps = [self.stack(child) for child in clamp_ids]
+        if clamps:
+            node["clamps"] = clamps
         if name == "number" and "value" in props:
             return props["value"]
         return node
@@ -193,6 +218,12 @@ class _Reader:
             statement: dict = {"block": name}
             if "value" in props:
                 statement["value"] = props["value"]
+            # A start block saves its mouse's place, heading, colour and name,
+            # and any block whether it is folded. Without them an edit put every
+            # mouse back in the middle and unfolded the child's blocks.
+            kept = {key: value for key, value in props.items() if key != "value" and not (key == "collapsed" and not value)}
+            if kept:
+                statement["props"] = kept
             args = [self.value(arg) for arg in connections[1:clamp_start]]
             if args:
                 statement["args"] = args
@@ -360,6 +391,9 @@ def _melody_note(node: dict) -> str | None:
     clamps = node.get("clamps", [])
     if node.get("block") != "newnote" or len(node.get("args", [])) != 1 or len(clamps) != 1 or len(clamps[0]) != 1:
         return None
+    # A folded note stays a block, since melody text cannot say it is folded.
+    if node.get("props"):
+        return None
     duration, sound = node["args"][0], clamps[0][0]
     if not isinstance(duration, dict) or duration.get("block") != "divide":
         return None
@@ -412,6 +446,9 @@ def block_names(stacks: list[list[dict]]) -> set[str]:
 def _action_name(node: dict) -> str | None:
     args = node.get("args") or []
     first = args[0] if args else None
+    # Models write the name as plain text as often as a text block.
+    if isinstance(first, str):
+        return first
     if isinstance(first, dict) and "value" in first:
         return str(first["value"])
     return None
@@ -427,6 +464,8 @@ PITCH_BLOCKS = {
 
 def check_tree(stacks: list[list[dict]], specs: dict[str, BlockSpec]) -> list[str]:
     """Common mistakes, as short sentences for a child or a teacher."""
+    # Checked as it will be built, so an action written inside start counts as defined.
+    stacks = _split_starters(stacks)
     problems: list[str] = []
     starters = [stack[0]["block"] for stack in stacks if stack]
     if "start" not in starters:
@@ -471,9 +510,28 @@ def check_tree(stacks: list[list[dict]], specs: dict[str, BlockSpec]) -> list[st
     return problems
 
 
+FRACTION_TEXT = re.compile(r"\s*(\d+)\s*/\s*(\d+)\s*")
+
+
+def _number(value):
+    """A number written as text, such as "1/8" or "4", as a number. Models write
+    note values the way the melody shorthand does, which would load as text."""
+    if not isinstance(value, str):
+        return value
+    match = FRACTION_TEXT.fullmatch(value)
+    if match and int(match.group(2)):
+        return int(match.group(1)) / int(match.group(2))
+    try:
+        number = float(value)
+    except ValueError:
+        return value
+    return int(number) if number.is_integer() else number
+
+
 def _fraction(value):
     """A note value of 0.25 as the 1/4 children read, since every note in Music
     Blocks' examples is written as a fraction."""
+    value = _number(value)
     if isinstance(value, bool) or not isinstance(value, (int, float)) or value <= 0:
         return value
     fraction = Fraction(value).limit_denominator(64)
@@ -496,17 +554,68 @@ def _text(value) -> str | None:
 NAMED_BLOCKS = {"namedbox", "storein2", "nameddo"}
 # Slots that have their own picker block, which a child can change from a menu.
 PICKERS = {"settimbre": "voicename", "playdrum": "drumname"}
-# Blocks whose second slot is a beat's note value: master tempo, tempo and meter.
-BEAT_VALUE_BLOCKS = {"setmasterbpm2", "setbpm3", "meter"}
+# The slot that holds a note value, by block: the note, the beat value of
+# master tempo, tempo and meter, and the note value of the tuplets and swing.
+NOTE_VALUE_SLOTS = {"newnote": 0, "setmasterbpm2": 1, "setbpm3": 1, "meter": 1, "stuplet": 1, "tuplet4": 0, "newswing2": 1}
+# Slots that hold a length but not a note's name, such as a pickup of 3/4.
+LENGTH_SLOTS = {"pickup": 0, "newswing2": 0}
 
 
-def _tidy(node):
+def _has_empty_slot(node) -> bool:
+    if not isinstance(node, dict):
+        return node is None
+    return any(_has_empty_slot(arg) for arg in node.get("args", []))
+
+
+def _expand_shortcut(node: dict, spec: BlockSpec, specs: dict[str, BlockSpec]) -> dict:
+    """The block a palette shortcut such as kick stands for, as Music Blocks
+    expands it when it is dragged from the palette, with the model's clamps
+    inside. Raises for a shortcut that expands into more than one block or
+    needs a setting, since the right one cannot be known here."""
+    entries = spec.shortcut_for
+    stacks = read_tree(entries, specs)
+    top = stacks[0][0]
+    if top["block"] == "(loose value)":
+        top = top["args"][0]
+    # A value only the browser knows, such as the default voice in ppp, is
+    # saved by extract_blocks.cjs as {}.
+    lost = any(isinstance(entry[1], list) and entry[1][1] == {} for entry in entries)
+    single = len(stacks) == 1 and len(stacks[0]) == 1
+    if single and not lost and not node.get("args") and not _has_empty_slot(top) and not any(top.get("clamps", [])):
+        top = dict(top)
+        if node.get("clamps"):
+            top["clamps"] = node["clamps"]
+        return top
+    real = top["block"]
+    real_spec = specs.get(real)
+    if real_spec is not None and not real_spec.usable:
+        # ppp expands into a hidden block, with the same label as the one in the palette.
+        real = next(
+            (other.name for other in specs.values()
+             if other.usable and other.shortcut_for is None and other.label == real_spec.label),
+            real,
+        )
+    raise ProjectError(
+        f'"{node["block"]}" is a palette shortcut, which Music Blocks cannot load from a project. Use "{real}" instead.'
+    )
+
+
+def _tidy(node, specs: dict[str, BlockSpec]):
     """One block as Music Blocks' own projects write it, the way a teacher would
     build it by hand."""
     if not isinstance(node, dict) or "block" not in node:
         return node
+    # Checked here, the first step for every tree from a model, so a slip is
+    # sent back to the model to fix instead of failing the request.
+    if not isinstance(node["block"], str):
+        raise ProjectError(f"A block name is text, got {json.dumps(node['block'])[:80]}.")
+    if not isinstance(node.get("args", []), list):
+        raise ProjectError(f'"args" of "{node["block"]}" must be a list, got {json.dumps(node["args"])[:80]}.')
+    spec = specs.get(node["block"])
+    if spec is not None and spec.shortcut_for is not None:
+        node = _expand_shortcut(node, spec, specs)
     node = dict(node)
-    args = [_tidy(arg) for arg in node.get("args", [])]
+    args = [_tidy(arg, specs) for arg in node.get("args", [])]
     name = node["block"]
     if name == "do" and len(args) == 1 and _text(args[0]) is not None:
         # The action block from the palette, which the examples use for 1,053
@@ -521,27 +630,30 @@ def _tidy(node):
     # A click is "click" and the mouse's id, which only the click block knows.
     if name == "listen" and args and _text(args[0]) == "click":
         args[0] = {"block": "myclick"}
-    if name == "newnote" and args:
-        args[0] = _fraction(args[0])
-    # A beat value of 4 means a quarter note to a musician, but 4 whole notes to
-    # Music Blocks. Models write 4/4 time as meter 4 and 4 the same way.
-    if name in BEAT_VALUE_BLOCKS and len(args) > 1:
-        beat = args[1]
-        if isinstance(beat, int) and not isinstance(beat, bool) and beat > 1:
-            beat = 1 / beat
-        args[1] = _fraction(beat)
+    # A note value of 4 means a quarter note to a musician, but 4 whole notes to
+    # Music Blocks. Models write 4/4 time as meter 4 and 4, and a quarter note
+    # as 4, the same way. Music Blocks' examples write longer notes as 2/1.
+    index = NOTE_VALUE_SLOTS.get(name)
+    if index is not None and len(args) > index:
+        value = _number(args[index])
+        if isinstance(value, int) and not isinstance(value, bool) and value > 1:
+            value = 1 / value
+        args[index] = _fraction(value)
+    index = LENGTH_SLOTS.get(name)
+    if index is not None and len(args) > index:
+        args[index] = _fraction(args[index])
     if args:
         node["args"] = args
     else:
         node.pop("args", None)
     if node.get("clamps"):
-        node["clamps"] = [tidy_tree(clamp) for clamp in node["clamps"]]
+        node["clamps"] = [tidy_tree(clamp, specs) for clamp in _clamp_lists(node["clamps"])]
     return node
 
 
-def tidy_tree(statements: list) -> list:
+def tidy_tree(statements: list, specs: dict[str, BlockSpec]) -> list:
     """Fix the shapes models get wrong, in a tree from a model, before building."""
-    return [_tidy(statement) for statement in statements] if isinstance(statements, list) else statements
+    return [_tidy(statement, specs) for statement in statements] if isinstance(statements, list) else statements
 
 
 class _Builder:
@@ -573,14 +685,21 @@ class _Builder:
         if spec.is_flow:
             raise ProjectError(f'"{node["block"]}" is a stack block and cannot go in a slot.')
         args = node.get("args", [])
+        spec.check_arg_count(len(args))
+        clamps = node.get("clamps", [])
+        if len(clamps) > spec.clamp_count:
+            raise ProjectError(f'"{node["block"]}" has {spec.clamp_count} clamp(s), got {len(clamps)}.')
         props = {"value": node["value"]} if "value" in node else None
-        block_id = self.add(node["block"], props, x, y, 1 + spec.arg_slots(len(args)))
+        arg_slots = spec.arg_slots(len(args))
+        block_id = self.add(node["block"], props, x, y, 1 + arg_slots + spec.clamp_count)
         self.blocks[block_id][4][0] = parent
         for index, arg in enumerate(args):
             if arg is None:
                 continue
             child = self.value(arg, block_id, x + 80, y + 32 * index)
             self.blocks[block_id][4][1 + index] = child
+        for index, clamp in enumerate(clamps):
+            self.blocks[block_id][4][1 + arg_slots + index] = self.stack(clamp, block_id, x + 20, y + 42)
         return block_id
 
     def stack(self, statements: list[dict], parent: int | None, x: int, y: int) -> int | None:
@@ -588,6 +707,7 @@ class _Builder:
         first = None
         previous = parent
         previous_is_parent = True
+        closed_by = None
         for statement in statements:
             if not isinstance(statement, dict) or "block" not in statement:
                 raise ProjectError(f"Each statement needs a block name, got {statement!r}.")
@@ -595,16 +715,25 @@ class _Builder:
             spec = self.spec(name)
             if not spec.is_flow:
                 raise ProjectError(f'"{name}" is a value block and cannot be a statement.')
+            if closed_by is not None:
+                where = "in a stack of its own" if name in TAIL_CLEARED else "inside its clamp"
+                raise ProjectError(f'Nothing can go below "{closed_by}". Put "{name}" {where}.')
             args = statement.get("args", [])
+            spec.check_arg_count(len(args))
             clamps = statement.get("clamps", [])
             if len(clamps) > spec.clamp_count:
                 raise ProjectError(f'"{name}" has {spec.clamp_count} clamp(s), got {len(clamps)}.')
             arg_slots = spec.arg_slots(len(args))
             slots = 1 + arg_slots + spec.clamp_count + (1 if spec.has_next else 0)
-            props = {"value": statement["value"]} if "value" in statement else None
-            if name in STACK_STARTERS and props is None:
-                props = {"collapsed": False}
-            block_id = self.add(name, props, x, y, slots)
+            props = statement.get("props") or {}
+            if not isinstance(props, dict):
+                raise ProjectError(f'"props" of "{name}" must be an object, got {json.dumps(props)[:80]}.')
+            props = dict(props)
+            if "value" in statement:
+                props["value"] = statement["value"]
+            elif name in STACK_STARTERS:
+                props.setdefault("collapsed", False)
+            block_id = self.add(name, props or None, x, y, slots)
             if first is None:
                 first = block_id
             if previous is not None and not previous_is_parent:
@@ -629,6 +758,7 @@ class _Builder:
                 self.blocks[block_id][4][1 + arg_slots + index] = child
             y += 42 * (1 + sum(len(clamp) for clamp in clamps))
             previous, previous_is_parent = block_id, False
+            closed_by = name if name in TAIL_CLEARED else None
             if name == "newnote":
                 hidden = self.add("hidden", None, x, y, 2)
                 self.blocks[block_id][4][-1] = hidden
@@ -642,8 +772,51 @@ def build_project(stacks: list[list[dict]], specs: dict[str, BlockSpec]) -> list
     if not isinstance(stacks, list) or not stacks:
         raise ProjectError("A project needs at least one stack of blocks.")
     builder = _Builder(specs)
-    for index, stack in enumerate(stacks):
+    for stack in stacks:
         if not isinstance(stack, list) or not stack:
             raise ProjectError("Each stack must be a non-empty list of statements.")
+    names = block_names(stacks)
+    if "matrix" not in names:
+        for name in sorted(names & PHRASE_MAKER_ONLY.keys()):
+            raise ProjectError(f'"{name}" only works inside the Phrase Maker. {PHRASE_MAKER_ONLY[name]}')
+    for index, stack in enumerate(_split_starters(stacks)):
         builder.stack(stack, None, 100 + 300 * index, 100)
     return builder.blocks
+
+
+def _split_starters(stacks: list[list]) -> list[list]:
+    """Each start or action as a stack of its own. Models sometimes write one
+    below another, or an action inside start right after the block that calls it.
+    Built in place, that action would hang inside start and play an extra time."""
+    split = []
+    lifted: list[list] = []
+
+    def lift(statements: list) -> list:
+        kept = []
+        for statement in statements:
+            if isinstance(statement, dict) and statement.get("block") in TAIL_CLEARED:
+                lifted.append(statement)
+                continue
+            kept.append(_lift_from_clamps(statement, lift))
+        return kept
+
+    for stack in stacks:
+        current: list = []
+        for statement in stack:
+            if current and isinstance(statement, dict) and statement.get("block") in TAIL_CLEARED:
+                split.append(current)
+                current = []
+            current.append(_lift_from_clamps(statement, lift))
+        split.append(current)
+    # A lifted action can hold another one, which lift() has already queued.
+    while lifted:
+        split.append([lifted.pop(0)])
+        split[-1][0] = _lift_from_clamps(split[-1][0], lift)
+    return split
+
+
+def _lift_from_clamps(statement, lift):
+    if not isinstance(statement, dict) or not isinstance(statement.get("clamps"), list):
+        return statement
+    clamps = [lift(clamp) if isinstance(clamp, list) else clamp for clamp in statement["clamps"]]
+    return {**statement, "clamps": clamps}

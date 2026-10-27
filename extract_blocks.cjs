@@ -103,10 +103,34 @@ for (const file of files) {
     }
 }
 
+// The blocks a palette block expands into when it is dragged out, as saved
+// project entries.
+function macro(block) {
+    if (typeof block.macroFunc !== "function") return null;
+    // Values only known in a browser, such as DEFAULTNOISE, get a stand-in
+    // the same way as when loading, which JSON then leaves out.
+    for (let attempt = 0; ; attempt++) {
+        try {
+            return JSON.parse(JSON.stringify(block.macroFunc(0, 0)));
+        } catch (error) {
+            const missing = /^(\w+) is not defined$/.exec(error.message);
+            if (!missing || attempt > 50) throw error;
+            global[missing[1]] = anything();
+        }
+    }
+}
+
 const records = blocks.map(({ block, file }) => {
     const style = block._style || {};
     const flows = style.flows || {};
     const help = Array.isArray(block.helpString) ? block.helpString[0] : "";
+    const expansion = macro(block);
+    // A palette shortcut, such as kick, only exists to expand into other
+    // blocks: it has an expansion and nothing to run. Loading a project does
+    // not expand it, so it stops the mouse with "I do not know how to kick."
+    // An expansion that starts with another block is not enough, since rest2,
+    // flat and scaledegree2 expand into a note or pitch around them and run.
+    const shortcut = expansion !== null && typeof block.flow !== "function" && typeof block.arg !== "function";
     return {
         name: block.name,
         label: (block.staticLabels && block.staticLabels[0]) || "",
@@ -123,7 +147,9 @@ const records = blocks.map(({ block, file }) => {
         help: typeof help === "string" ? help : "",
         dockTypes: block.dockTypes || [],
         defaults: (block.defaults || []).filter(value => typeof value !== "function"),
-        searchTerms: block.extraSearchTerms || []
+        searchTerms: block.extraSearchTerms || [],
+        // What a palette shortcut expands into, null for every other block.
+        shortcutFor: shortcut ? expansion : null
     };
 });
 
