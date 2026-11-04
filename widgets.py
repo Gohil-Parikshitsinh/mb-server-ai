@@ -487,6 +487,9 @@ Problems an automatic check found:
 Reference about Music Blocks:
 {reference}"""
 
+# Ends a chat reply that suggests a change, so the debugger can offer to make it.
+CHANGE_MARK = "[[change]]"
+
 FIRST_LOOK = (
     "This is the first look at the project. In two or three sentences, guess what the child is "
     'making, starting with "It looks like your project...". Mention a problem only if the '
@@ -528,14 +531,26 @@ def analyze(request: Request, body: dict = Body(...)) -> dict | JSONResponse:
         if data.prompt.strip():
             reference += "\n\n" + assistant.reference(data.prompt, limit=10)
         system = DEBUGGER_SYSTEM.format(
-            stage=stage, safety=SAFETY, tree=project["tree"], problems=problems, reference=reference
+            stage=stage,
+            safety=SAFETY,
+            tree=project["tree"],
+            problems=problems,
+            reference=reference,
+            change_mark=CHANGE_MARK,
         )
         if turns and turns[0]["role"] != "user":
             turns.insert(0, {"role": "user", "text": "Please look at my project."})
         turns = [*turns, {"role": "user", "text": question}]
-        return {"response": _answer_with_links(system, turns, data.prompt or project["tree"])}
+        text = _answer_with_links(system, turns, data.prompt or project["tree"])
+        # The child never sees the mark. The widget shows "Do it for me" instead.
+        return {"response": text.replace(CHANGE_MARK, "").strip(), "can_change": CHANGE_MARK in text}
 
     return _answer(request, DebugRequest, body, call)
+
+
+class FixRequest(DebugRequest):
+    # Another of the child's projects to borrow from, picked in the debugger.
+    source_code: str = Field(default="", max_length=MAX_PROJECT)
 
 
 @router.post("/fix", response_model=None)
@@ -544,7 +559,7 @@ def fix(request: Request, body: dict = Body(...)) -> dict | JSONResponse:
     child asked, for the widget to load in place of the old one. The widget keeps
     the old one for Undo."""
 
-    def call(data: DebugRequest) -> dict | JSONResponse:
+    def call(data: FixRequest) -> dict | JSONResponse:
         chat = "\n".join(
             f"{'Me' if message.role == 'user' else 'Assistant'}: {message.content}"
             for message in data.history[-8:]
@@ -561,12 +576,12 @@ def fix(request: Request, body: dict = Body(...)) -> dict | JSONResponse:
         try:
             # With reasoning, since a fix that breaks the music is worse than a
             # slow one, and the widget waits longer for this call.
-            result = assistant.edit(data.code, wanted)
+            result = assistant.edit(data.code, wanted, data.source_code)
         except ProjectError as error:
             return JSONResponse({"error": f"I can't change this project automatically. {error}"}, status_code=400)
         return {"response": result["changes"], "project": result["project"]}
 
-    return _answer(request, DebugRequest, body, call)
+    return _answer(request, FixRequest, body, call)
 
 
 class MakeRequest(BaseModel):
@@ -577,7 +592,7 @@ class MakeRequest(BaseModel):
 
 @router.post("/make", response_model=None)
 def make(request: Request, body: dict = Body(...)) -> dict | JSONResponse:
-    """The Edit tab's "Make a new project", for the widget to load in place of
+    """The debugger's "Make a new project", for the widget to load in place of
     the current project."""
 
     def call(data: MakeRequest) -> dict:
@@ -593,6 +608,8 @@ def make(request: Request, body: dict = Body(...)) -> dict | JSONResponse:
         response = f"I made **{result['title']}**. Press Play to hear it!"
         if result["problems"]:
             response += "\n\nThings to check:\n" + "\n".join(f"- {problem}" for problem in result["problems"])
+        if result["try"]:
+            response += "\n\n" + result["try"]
         if result["tip"]:
             response += "\n\n" + result["tip"]
         return {"response": response, "project": result["project"]}

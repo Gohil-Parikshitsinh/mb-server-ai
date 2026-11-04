@@ -33,8 +33,23 @@ from project import (
 # each action the child names, but it is the block the examples call actions with.
 PALETTE_MADE = {"nameddo"}
 
-CAN_DO = """These are all the blocks in this version of Music Blocks. If the child asks for something
-no block can do, say so kindly and offer the closest thing that is possible."""
+# Without the second sentence, and the one start block line in STYLE, the model
+# said 6 times in 10 that a tune and drums cannot share one start block, then
+# did it when the child asked again (Nov 2026).
+CAN_DO = """These are all the blocks in this version of Music Blocks. Most requests are possible by
+putting blocks together, so find a way and do all of what the child asks before you decide
+something cannot be done. If the child asks for something no block can do, say so kindly and
+offer the closest thing that is possible."""
+
+
+# Asked after a change and with a new project, so the child explores the blocks
+# by hand instead of only asking for more.
+TRY_IT = (
+    'one line that starts with "Try it yourself:" and suggests one small change the child can '
+    "make by hand, naming the block in `code` as the project shows it and the new value, such as "
+    "changing `radius 100` to 150 in the arc block and pressing Play. Pick a change they can "
+    "clearly hear or see."
+)
 
 
 def in_palette(spec: BlockSpec) -> bool:
@@ -196,7 +211,10 @@ STYLE = """Write it the way the example projects that come with Music Blocks are
 - Drawings must be big enough to see, with forward steps of about 100 and arcs with a radius of
   about 100.
 - Parts that play at the same time, such as a tune, a bass line and drums, each get their own
-  start block. All start blocks play together.
+  start block. All start blocks play together. When the child wants them in one start block,
+  that works too. Blocks inside one note block sound together, so a drum or a second pitch can go
+  inside the tune's notes, and "on strong beat" (onbeatdo) or "on every beat do"
+  (everybeatdonew) plays an action on the beat while the tune goes on.
 - Set the tempo once, with "master beats per minute" (setmasterbpm2) at the top of the first
   start block, and only if the child asks for a speed or the song needs one. It sets the speed of
   every start block.
@@ -405,31 +423,52 @@ class Assistant:
                 "request is about a music idea worth learning more about, such as a mood or a "
                 "rhythm. Leave it out otherwise.\n" + links
             )
+        system += '\n\nAdd "try" to the JSON: ' + TRY_IT
         messages = [{"role": "user", "text": f"Make a Music Blocks project: {description}"}]
         reply, project = self._build(system, messages, extra=keep)
         stacks = split_widget_stacks(read_tree(project, self.specs))[0]
         return {
             "title": str(reply.get("title") or "My project"),
             "tip": keep_known_links(str(reply.get("tip") or ""), allowed).strip(),
+            "try": keep_known_links(str(reply.get("try") or ""), set()).strip(),
             "project": project,
             "tree": render_tree(stacks, self.specs),
             "problems": check_tree(stacks, self.specs),
         }
 
-    def edit(self, project_text: str, request: str) -> dict:
+    def edit(self, project_text: str, request: str, source_text: str = "") -> dict:
         """Change a project as the child asks, for the AI debugger's "Change my
-        project". Returns a whole new project to load in place of the old one."""
+        project". Returns a whole new project to load in place of the old one.
+        source_text is another project of the child's to borrow from, such as
+        the graphics of an older one."""
         stacks, widgets = split_widget_stacks(read_tree(parse_project_text(project_text), self.specs))
+        # The other project's AI widgets are left behind, since the child's
+        # own project keeps its own.
+        source = []
+        if source_text:
+            try:
+                source = split_widget_stacks(read_tree(parse_project_text(source_text), self.specs))[0]
+            except ProjectError as error:
+                raise ProjectError(f"I could not read the other project. {error}") from error
         names = block_names(stacks)
         unknown = sorted(name for name in names if name not in self.specs)
         if unknown:
             raise ProjectError(f"It uses blocks I cannot change yet: {', '.join(unknown)}.")
+        unknown = sorted(name for name in block_names(source) if name not in self.specs)
+        if unknown:
+            raise ProjectError(f"The other project uses blocks I cannot change yet: {', '.join(unknown)}.")
         # Runs of notes go as melody lines, so a long song fits, and the model
         # can keep them short in its answer.
         current = json.dumps([compress_melodies(stack) for stack in stacks])
-        if len(current) > MAX_EDIT:
+        borrowed = json.dumps([compress_melodies(stack) for stack in source]) if source else ""
+        # Both together, so a big project to borrow from is refused with a
+        # reason rather than cut off.
+        if len(current) + len(borrowed) > MAX_EDIT:
             # Shown after "I can't change this project automatically."
+            if borrowed:
+                raise ProjectError("The two projects together are too big for me to change.")
             raise ProjectError("It is too big for me to change.")
+        names |= block_names(source)
         catalog = "\n".join(
             _block_signature(spec)
             for spec in self.specs.values()
@@ -445,7 +484,9 @@ class Assistant:
                 '{"title": "...", "stacks": [stack, ...]}', '{"changes": "...", "stacks": [stack, ...]}'
             )
             + '\n\n"changes" is a short Markdown list, for the child, of what you changed and why, '
-            'naming the blocks.\n\n"props" hold where each mouse starts, its colour and name, and '
+            "naming the blocks. End it with "
+            + TRY_IT
+            + '\n\n"props" hold where each mouse starts, its colour and name, and '
             "which blocks are folded. Copy them unchanged onto the blocks you keep.\n\n"
             "For the parts you add or change, and without moving what the "
             "child made, follow these:\n"
@@ -455,13 +496,21 @@ class Assistant:
             + "\n\n"
             + CAN_DO
             + "\n\nReference:\n"
-            + self.block_reference(stacks)
+            + self.block_reference(stacks + source)
         )
         request = _clip(request) or "Fix the problems in my project."
         links, allowed = self.links_rule(request)
         if links:
             system += '\n\n"changes" may end with a link, only when it helps the child learn the idea behind the change.\n' + links
-        messages = [{"role": "user", "text": f"My project as a JSON tree:\n{current}\n\nWhat I want: {request}"}]
+        text = f"My project as a JSON tree:\n{current}\n\n"
+        if borrowed:
+            system += (
+                "\n\nThe child also gives another project of theirs to borrow from. Take from it only "
+                "what their request asks for and put it into their project. Keep their own start "
+                "blocks, so no start block comes in from the other project unless they ask for one."
+            )
+            text += f"Another project of mine to borrow from, as a JSON tree:\n{borrowed}\n\n"
+        messages = [{"role": "user", "text": f"{text}What I want: {request}"}]
         reply, project = self._build(system, messages, extra=widgets)
         new_stacks = split_widget_stacks(read_tree(project, self.specs))[0]
         return {

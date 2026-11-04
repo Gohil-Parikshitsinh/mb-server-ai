@@ -285,9 +285,90 @@ def test_a_project_too_big_to_change_says_so_once(fake, monkeypatch) -> None:
     assert reply.json()["error"] == "I can't change this project automatically. It is too big for me to change."
 
 
+DRUMS = json.dumps(build_project(
+    [
+        [{"block": "start", "clamps": [[{"block": "newnote", "args": [{"block": "divide", "args": [1, 4]}],
+                                         "clamps": [[{"block": "playdrum", "args": [{"block": "drumname", "value": "kick drum"}]}]]}]]}],
+        [{"block": "aidebugger"}],
+    ],
+    SPECS,
+))
+
+
+def test_a_change_can_borrow_from_another_project(monkeypatch) -> None:
+    fixed = [[{"block": "start", "clamps": [[NOTE]]}]]
+    model = FakeModel(reply={"stacks": fixed, "changes": "- added the kick drum"})
+    monkeypatch.setattr(widgets.assistant, "_model", model)
+    reply = post("/fix", {"code": PROJECT, "prompt": "make the drums play along", "source_code": DRUMS})
+    assert reply.status_code == 200
+    system, messages = model.calls[0]
+    assert "Keep their own start blocks" in unwrapped(system)
+    asked = messages[0]["text"]
+    assert "Another project of mine to borrow from" in asked
+    assert "kick drum" in asked
+    # The other project's AI widget stays behind.
+    assert "aidebugger" not in asked.split("borrow from")[1]
+
+
+def test_a_change_without_another_project_says_nothing_about_one(monkeypatch) -> None:
+    model = FakeModel(reply={"stacks": [[{"block": "start", "clamps": [[NOTE]]}]], "changes": "- done"})
+    monkeypatch.setattr(widgets.assistant, "_model", model)
+    post("/fix", {"code": PROJECT, "prompt": "three times"})
+    system, messages = model.calls[0]
+    assert "borrow" not in system
+    assert "borrow" not in messages[0]["text"]
+
+
+def test_two_projects_too_big_to_change_say_so(monkeypatch) -> None:
+    # Room for the project as the model sees it, but not for both.
+    monkeypatch.setattr(assistant, "MAX_EDIT", 300)
+    model = FakeModel(reply={"stacks": [[{"block": "start", "clamps": [[NOTE]]}]], "changes": "- done"})
+    monkeypatch.setattr(widgets.assistant, "_model", model)
+    assert post("/fix", {"code": PROJECT, "prompt": "add a drum"}).status_code == 200
+    reply = post("/fix", {"code": PROJECT, "prompt": "add the drums", "source_code": DRUMS})
+    assert reply.status_code == 400
+    assert reply.json()["error"] == (
+        "I can't change this project automatically. The two projects together are too big for me to change."
+    )
+
+
+def test_another_project_that_cannot_be_read_says_which(fake) -> None:
+    reply = post("/fix", {"code": PROJECT, "prompt": "add the drums", "source_code": "not a project"})
+    assert reply.status_code == 400
+    assert "I could not read the other project." in reply.json()["error"]
+
+
+def test_changes_and_new_projects_end_with_something_to_try(monkeypatch) -> None:
+    fixed = [[{"block": "start", "clamps": [[{"block": "repeat", "args": [3], "clamps": [[NOTE]]}]]}]]
+    model = FakeModel(reply={"stacks": fixed, "changes": "- `repeat` plays 3 times"})
+    monkeypatch.setattr(widgets.assistant, "_model", model)
+    post("/fix", {"code": PROJECT, "prompt": "three times"})
+    assert "Try it yourself:" in model.calls[0][0]
+
+    stacks = [[{"block": "start", "clamps": [[NOTE]]}]]
+    tried = "Try it yourself: change `pitch name sol` to mi and press Play."
+    model = FakeModel(reply={"title": "One note", "stacks": stacks, "try": tried})
+    monkeypatch.setattr(widgets.assistant, "_model", model)
+    body = post("/make", {"description": "one note"}).json()
+    assert "Try it yourself:" in model.calls[0][0]
+    assert body["response"] == f"I made **One note**. Press Play to hear it!\n\n{tried}"
+
+
+def test_a_change_knows_a_tune_and_drums_can_share_one_start_block(monkeypatch) -> None:
+    # Told only that parts at the same time get their own start blocks, the
+    # model said a merge into one start block could not be done.
+    fixed = [[{"block": "start", "clamps": [[NOTE]]}]]
+    model = FakeModel(reply={"stacks": fixed, "changes": "- one `start`"})
+    monkeypatch.setattr(widgets.assistant, "_model", model)
+    post("/fix", {"code": PROJECT, "prompt": "play my tune and drums from one start block"})
+    system = model.calls[0][0]
+    assert "When the child wants them in one start block" in system
+    assert "find a way and do all of what the child asks" in system
+
+
 def test_debugger_first_look_and_follow_up(fake) -> None:
     first = post("/analyze", {"code": PROJECT, "prompt": "", "history": [], "prompt_count": 1})
-    assert first.json() == {"response": "A reply."}
+    assert first.json() == {"response": "A reply.", "can_change": False}
     assert "first look" in fake.calls[0][0]
 
     history = [
