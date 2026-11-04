@@ -338,6 +338,15 @@ def test_another_project_that_cannot_be_read_says_which(fake) -> None:
     assert "I could not read the other project." in reply.json()["error"]
 
 
+def test_a_reply_that_suggests_a_change_offers_to_make_it(monkeypatch) -> None:
+    model = FakeModel(text="Set `repeat 2` to 3, so it plays three times.\n[[change]]")
+    monkeypatch.setattr(widgets, "_model", model)
+    history = [{"role": "user", "content": "It should play three times"}]
+    body = post("/analyze", {"code": PROJECT, "prompt": "It should play three times", "history": history}).json()
+    assert body == {"response": "Set `repeat 2` to 3, so it plays three times.", "can_change": True}
+    assert "Do it for me" in unwrapped(model.calls[0][0])
+
+
 def test_changes_and_new_projects_end_with_something_to_try(monkeypatch) -> None:
     fixed = [[{"block": "start", "clamps": [[{"block": "repeat", "args": [3], "clamps": [[NOTE]]}]]}]]
     model = FakeModel(reply={"stacks": fixed, "changes": "- `repeat` plays 3 times"})
